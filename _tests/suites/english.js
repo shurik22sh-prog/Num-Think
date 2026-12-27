@@ -181,16 +181,16 @@ function run(){
     return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.slice(0, 4).join(' ; ') : 'ok' };
   });
 
-  test('EN-11 the left-side 🔊 button: the capital/small and letter-sounds games have it, every question gives it THE QUESTION\'S letter (its sound, then its example word) and the right answer is that letter; other games have no such button', () => {
+  test('EN-11 the 🔊 button beside the question frame: the capital/small and letter-sounds games have it, every question gives it THE QUESTION\'S letter name (V -> "vee") and the right answer is that letter; other games have no such button', () => {
     const bad = [];
-    letters.forEach(L => { if (!L.phon || /[^a-z]/.test(L.phon)) bad.push('phon ' + L.u); });
+    letters.forEach(L => { if (!L.nameSay || /[^a-z ]/.test(L.nameSay)) bad.push('nameSay ' + L.u); });
     for (const key of ['case', 'sounds']){
       const g = quiz.find(x => x.key === key);
       if (!g.sideSpeak) bad.push(key + ' has no side button');
       for (let t = 1; t <= g.maxTier; t++) for (let i = 0; i < N; i++){
         const q = g.makeQuestion(t), L = letters.find(x => x.l === q.letter);
         if (!L){ bad.push(key + ' t' + t + ' no letter'); continue; }
-        if (!q.hear || q.hear.join('|') !== L.phon + '|' + L.word) bad.push(key + ' t' + t + ' hear ' + q.hear);
+        if (!q.hear || q.hear.join('|') !== L.nameSay) bad.push(key + ' t' + t + ' hear ' + q.hear);
         const right = q.options.find(o => o.correct).key;
         if (![L.l, L.u, L.sound].includes(right)) bad.push(key + ' t' + t + ' right answer ' + right + ' is not ' + L.u);
       }

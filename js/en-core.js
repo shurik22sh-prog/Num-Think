@@ -8,8 +8,8 @@
 // A quiz game registers { key, group, icon, title, subtitle, maxTier, rule(tier), makeQuestion(tier) }.
 // makeQuestion returns pure data, so the questions can be checked in the test harness without a DOM:
 //   { id, prompt (html), options: [{ html, correct, key, group? }], explain (html), say?, hear?, optionsClass?, keepOrder? }
-// A game with sideSpeak: true shows a big 🔊 button at the left side of the screen; it reads the question's `hear` list in order
-// (for a letter: its sound, then its example word).
+// A game with sideSpeak: true shows a small 🔊 button right next to the question frame, on its left; it reads the question's
+// `hear` list in order (for a letter: its name, "vee").
 // Sound plays ONLY when a 🔊 button is pressed (never by itself). `say` is the answer's word or phrase: a 🔊 button for it
 // is added to the explanation after a correct answer, unless the explanation already has one.
 // A custom game (the letter board, the memory game) registers { kind: 'custom', build(section, game), init(game) }.
@@ -219,11 +219,13 @@ function enTopbar(game, resetLabel){
 function enBuildQuizScreen(section, game){
   section.innerHTML = enTopbar(game, '🔄 שאלה חדשה') + enLevelChrome(game) +
     (game.rule ? '<details class="en-rule" open><summary>💡 איך זה עובד?</summary><div id="en-' + game.key + '-rule"></div></details>' : '') +
-    '<div class="en-prompt" id="en-' + game.key + '-prompt"></div>' +
+    '<div class="en-prompt-row' + (game.sideSpeak ? ' en-has-side' : '') + '">' +
+      '<div class="en-prompt" id="en-' + game.key + '-prompt"></div>' +
+      (game.sideSpeak ? '<button type="button" class="en-side-speak hidden" id="en-' + game.key + '-side-speak" data-say="" title="השמעת שם האות" aria-label="השמעת שם האות">🔊</button>' : '') +
+    '</div>' +
     '<div class="en-options" id="en-' + game.key + '-options"></div>' +
     '<div class="iq-explanation en-explanation" id="en-' + game.key + '-explanation"></div>' +
-    '<button class="btn iq-next-btn hidden" id="en-' + game.key + '-next-btn">השאלה הבאה ⬅️</button>' +
-    (game.sideSpeak ? '<button type="button" class="en-side-speak hidden" id="en-' + game.key + '-side-speak" data-say="">🔊<span>איך נשמעת האות?</span></button>' : '');
+    '<button class="btn iq-next-btn hidden" id="en-' + game.key + '-next-btn">השאלה הבאה ⬅️</button>';
   section.querySelector('#en-' + game.key + '-next-btn').addEventListener('click', () => enAsk(game));
 }
 

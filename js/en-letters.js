@@ -72,7 +72,7 @@ function enCaseQuestion(tier){
     options: [{ html: enText(answerCh, 'en-opt-letter'), correct: true, key: answerCh }]
       .concat(distract.map(c => ({ html: enText(c, 'en-opt-letter'), correct: false, key: c }))),
     explain: 'נכון! ' + enLetterPair(L) + ' — זו אותה אות. ' + enSoundLine(L),
-    say: L.nameSay, letter: L.l, hear: [L.phon, L.word],
+    say: L.nameSay, letter: L.l, hear: [L.nameSay],
     optionsClass: 'en-options-letters'
   };
 }
@@ -107,7 +107,7 @@ function enSoundQuestion(tier){
       id: 'snd-' + L.l + '-ls',
       prompt: '<div class="en-ask">איך נשמעת האות?</div>' + enLetterPair(L, 'en-huge'),
       options: [L].concat(distract).map(soundOpt),
-      explain, say: L.word, letter: L.l, hear: [L.phon, L.word], optionsClass: 'en-options-sounds'
+      explain, say: L.word, letter: L.l, hear: [L.nameSay], optionsClass: 'en-options-sounds'
     };
   }
   const hint = tier === 3 ? '<div class="en-hint">' + L.emoji + '</div>' : '';
@@ -116,7 +116,7 @@ function enSoundQuestion(tier){
     prompt: '<div class="en-ask">איזו אות נשמעת כך?</div>' +
       '<div class="en-sound-prompt">' + heSay(L.sound, 'he-sound-huge') + enSpeakBtn(L.word) + '</div>' + hint,
     options: [L].concat(distract).map(letterOpt),
-    explain, say: L.word, letter: L.l, hear: [L.phon, L.word], optionsClass: 'en-options-letters'
+    explain, say: L.word, letter: L.l, hear: [L.nameSay], optionsClass: 'en-options-letters'
   };
 }
 registerEnGame({
