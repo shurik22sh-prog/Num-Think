@@ -48,6 +48,7 @@ function enSample(arr, n){ return shuffle(arr.slice()).slice(0, n); }
 // picks `n` distinct items from `pool`, never two with the same group(item) and never one in `taken` groups
 function enPickDistinct(pool, n, group, takenGroups){
   const used = new Set(takenGroups || []), out = [];
+  if (n <= 0) return out;
   for (const item of shuffle(pool.slice())){
     const g = group(item);
     if (used.has(g)) continue;
@@ -217,15 +218,20 @@ function enTopbar(game, resetLabel){
 }
 
 function enBuildQuizScreen(section, game){
+  // laid out to fit one screen with no scrolling: the rule box starts closed, and the explanation and the
+  // "next question" button share one row under the options
+  section.classList.add('en-quiz');
   section.innerHTML = enTopbar(game, '🔄 שאלה חדשה') + enLevelChrome(game) +
-    (game.rule ? '<details class="en-rule" open><summary>💡 איך זה עובד?</summary><div id="en-' + game.key + '-rule"></div></details>' : '') +
+    (game.rule ? '<details class="en-rule"><summary>💡 איך זה עובד?</summary><div id="en-' + game.key + '-rule"></div></details>' : '') +
     '<div class="en-prompt-row' + (game.sideSpeak ? ' en-has-side' : '') + '">' +
       '<div class="en-prompt" id="en-' + game.key + '-prompt"></div>' +
       (game.sideSpeak ? '<button type="button" class="en-side-speak hidden" id="en-' + game.key + '-side-speak" data-say="" title="השמעת שם האות" aria-label="השמעת שם האות">🔊</button>' : '') +
     '</div>' +
     '<div class="en-options" id="en-' + game.key + '-options"></div>' +
-    '<div class="iq-explanation en-explanation" id="en-' + game.key + '-explanation"></div>' +
-    '<button class="btn iq-next-btn hidden" id="en-' + game.key + '-next-btn">השאלה הבאה ⬅️</button>';
+    '<div class="en-after">' +
+      '<div class="iq-explanation en-explanation" id="en-' + game.key + '-explanation"></div>' +
+      '<button class="btn iq-next-btn hidden" id="en-' + game.key + '-next-btn">השאלה הבאה ⬅️</button>' +
+    '</div>';
   section.querySelector('#en-' + game.key + '-next-btn').addEventListener('click', () => enAsk(game));
 }
 

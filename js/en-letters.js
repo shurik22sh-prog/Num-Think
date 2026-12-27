@@ -8,14 +8,21 @@ function enSoundLine(L){
 }
 
 /* ---- 1. the letter board: learn every letter (capital, small, sound, name, example word) ---- */
+// A flashcard: on one side the letter, big, in both sizes; on the other the picture and the example word with the letter
+// coloured in it. Under them two equal "fact" tiles: how the letter sounds, and its name (with 🔊). The arrows on both sides
+// of the card and the A-Z strip under it move between letters (left to right, like the alphabet).
+function enCardWord(L){
+  const w = L.word, i = L.pos === 'end' ? w.length - 1 : 0;
+  return '<span class="en en-card-wordtext" dir="ltr" lang="en">' + enEsc(w.slice(0, i)) + '<span class="en-card-hl">' + enEsc(w[i]) + '</span>' + enEsc(w.slice(i + 1)) + '</span>';
+}
 registerEnGame({
   key: 'abc', group: 'letters', kind: 'custom', icon: '📖', title: 'הכירו את האותיות', subtitle: 'אות גדולה, אות קטנה ואיך היא נשמעת',
   build(section, game){
     section.innerHTML = enTopbar(game) +
-      '<div class="en-abc-card" id="en-abc-card"></div>' +
-      '<div class="en-abc-nav" dir="ltr">' +
-        '<button class="btn back" id="en-abc-prev">◀ <span dir="rtl">הקודמת</span></button>' +
-        '<button class="btn back" id="en-abc-next"><span dir="rtl">הבאה</span> ▶</button>' +
+      '<div class="en-card-stage" dir="ltr">' +
+        '<button type="button" class="en-card-arrow" id="en-abc-prev" title="האות הקודמת" aria-label="האות הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+        '<div class="en-card" id="en-abc-card" dir="rtl"></div>' +
+        '<button type="button" class="en-card-arrow" id="en-abc-next" title="האות הבאה" aria-label="האות הבאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
       '</div>' +
       '<div class="en-abc-grid" id="en-abc-grid" dir="ltr"></div>';
     const grid = section.querySelector('#en-abc-grid');
@@ -35,13 +42,21 @@ registerEnGame({
     this.index = i;
     const L = EN_LETTERS[i];
     document.getElementById('en-abc-card').innerHTML =
-      '<div class="en-abc-big">' + enText(L.u, 'en-abc-upper') + enText(L.l, 'en-abc-lower') + '</div>' +
-      '<div class="en-abc-info">' +
-        '<div class="en-abc-row"><span class="en-abc-key">איך היא נשמעת:</span> ' + heSay(L.sound, 'he-sound-big') + '</div>' +
-        '<div class="en-abc-row">' + L.emoji + ' ' + enText(L.word, 'en-abc-word') + ' <span class="en-abc-he">(' + L.he + ')</span> ' + enSpeakBtn(L.word, 'מילה') + '</div>' +
-        '<div class="en-abc-row en-abc-name"><span class="en-abc-key">שם האות:</span> ' + heSay(L.name) + ' ' + enSpeakBtn(L.nameSay, 'שם') + '</div>' +
-        (L.vowel ? '<div class="en-abc-row en-abc-note">⭐ אות תנועה (vowel)</div>' : '') +
-        (L.pos === 'end' ? '<div class="en-abc-row en-abc-note">את הצליל של ' + enText('x') + ' שומעים בדרך כלל בסוף המילה</div>' : '') +
+      '<div class="en-card-top">' +
+        '<div class="en-card-letter' + (L.vowel ? ' en-card-vowel' : '') + '">' +
+          (L.vowel ? '<span class="en-card-tag">⭐ אות תנועה</span>' : '') +
+          '<span class="en en-card-glyphs" dir="ltr" lang="en"><span class="en-card-upper">' + L.u + '</span><span class="en-card-lower">' + L.l + '</span></span>' +
+        '</div>' +
+        '<div class="en-card-picture">' +
+          '<div class="en-card-emoji" aria-hidden="true">' + L.emoji + '</div>' +
+          '<div class="en-card-wordline">' + enCardWord(L) + enSpeakBtn(L.word) + '</div>' +
+          '<div class="en-card-he">' + L.he + '</div>' +
+          (L.pos === 'end' ? '<div class="en-card-note">את ' + enText('x') + ' שומעים בסוף המילה</div>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="en-card-facts">' +
+        '<div class="en-fact"><div class="en-fact-label">איך היא נשמעת</div><div class="en-fact-value">' + heSay(L.sound) + '</div></div>' +
+        '<div class="en-fact"><div class="en-fact-label">שם האות</div><div class="en-fact-value">' + heSay(L.name) + enSpeakBtn(L.nameSay) + '</div></div>' +
       '</div>';
     document.querySelectorAll('.en-abc-tile').forEach((t, k) => t.classList.toggle('active', k === i));
   },

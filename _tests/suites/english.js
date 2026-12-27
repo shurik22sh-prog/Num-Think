@@ -32,7 +32,7 @@ function run(){
     return { pass: ok, info: 'letters=' + by('letters') + ' | plural=' + by('plural') + ' | articles=' + by('articles') };
   });
 
-  test('EN-2 every quiz game on every level: exactly one right answer, options all look different, prompt and explanation present (' + N + ' per level)', () => {
+  test('EN-2 every quiz game on every level: exactly one right answer, 2 to 5 options that all look different, prompt and explanation present (' + N + ' per level)', () => {
     const bad = []; let total = 0;
     for (const g of quiz) for (let t = 1; t <= g.maxTier; t++) for (let i = 0; i < N; i++){
       const q = g.makeQuestion(t); total++;
@@ -41,6 +41,7 @@ function run(){
       if (right !== 1) bad.push(g.key + ' t' + t + ': ' + right + ' right answers');
       if (looks.size !== q.options.length) bad.push(g.key + ' t' + t + ': repeated option ' + q.options.map(o => strip(o.html)).join('/'));
       if (q.options.length < 2 || !strip(q.prompt) || !strip(q.explain) || !q.id) bad.push(g.key + ' t' + t + ': missing part');
+      if (q.options.length > 5) bad.push(g.key + ' t' + t + ': ' + q.options.length + ' options (at most 5)');
       if (bad.length > 8) break;
     }
     return { pass: !bad.length, info: total + ' questions' + (bad.length ? ' | WRONG: ' + bad.slice(0, 6).join(' ; ') : '') };
@@ -183,7 +184,7 @@ function run(){
 
   test('EN-11 the 🔊 button beside the question frame: the capital/small and letter-sounds games have it, every question gives it THE QUESTION\'S letter name (V -> "vee") and the right answer is that letter; other games have no such button', () => {
     const bad = [];
-    letters.forEach(L => { if (!L.nameSay || /[^a-z ]/.test(L.nameSay)) bad.push('nameSay ' + L.u); });
+    letters.forEach(L => { if (!L.nameSay || /[^A-Za-z ]/.test(L.nameSay)) bad.push('nameSay ' + L.u); });
     for (const key of ['case', 'sounds']){
       const g = quiz.find(x => x.key === key);
       if (!g.sideSpeak) bad.push(key + ' has no side button');

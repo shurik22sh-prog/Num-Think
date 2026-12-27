@@ -8,7 +8,7 @@
 // name = the letter's name in Hebrew letters; nameSay = what the English voice reads to say the name.
 // word / emoji / he = an example word that starts with the letter (X: the word ends with it, pos 'end').
 const EN_LETTERS = [
-  { u: 'A', l: 'a', sound: 'אַ', group: 'a', name: 'אֵיי', nameSay: 'ay', word: 'apple', emoji: '🍎', he: 'תפוח', vowel: true },
+  { u: 'A', l: 'a', sound: 'אַ', group: 'a', name: 'אֵיי', nameSay: 'A', word: 'apple', emoji: '🍎', he: 'תפוח', vowel: true },
   { u: 'B', l: 'b', sound: 'בּ', group: 'b', name: 'בִּי', nameSay: 'bee', word: 'ball', emoji: '⚽', he: 'כדור' },
   { u: 'C', l: 'c', sound: 'ק', group: 'k', name: 'סִי', nameSay: 'see', word: 'cat', emoji: '🐱', he: 'חתול' },
   { u: 'D', l: 'd', sound: 'ד', group: 'd', name: 'דִּי', nameSay: 'dee', word: 'dog', emoji: '🐶', he: 'כלב' },
