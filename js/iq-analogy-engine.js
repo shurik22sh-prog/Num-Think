@@ -453,6 +453,7 @@ function iqAnalogyRenderEngine(q, promptEl, optionsEl, onAnswer){
     options = [{ html: renderShapeSVG(S(q.B2)), isCorrect: true }].concat(q.wrong.map(w => ({ html: renderShapeSVG(S(w)), isCorrect: false })));
   }
   promptEl.classList.add('iq-an-prompt');
+  promptEl.classList.toggle('iq-an-few', q.design === 'classic' || q.design === 'pair-odd');          // one or two example rows: bigger pictures than the three-row designs
   promptEl.innerHTML = prompt;
   optionsEl.classList.add('iq-options-grow');
   renderIQMultipleChoice(optionsEl, options, isCorrect => {

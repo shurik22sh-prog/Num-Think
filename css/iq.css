@@ -189,18 +189,21 @@
    and the spacing around them is tighter than in the other games. */
 #iq-analogy{ gap:6px; }
 #app:has(#iq-analogy:not(.hidden)){ padding-bottom:12px; }          /* the page's usual 60px of room at the bottom would make the one-screen question scroll by a few pixels */
+@media (max-height:660px){ #app:has(#iq-analogy:not(.hidden)) header.app-header .subtitle{ display:none; } }          /* a short window: the page's tagline gives its line to the question */
 #iq-analogy .iq-reset-progress-btn{ margin-top:0; padding:2px; }
 #iq-analogy .iq-options-label{ display:none; }                    /* the line above the examples already says what to do */
 #iq-analogy .iq-explanation{ max-width:min(920px, 100%); font-size:14px; }
 #iq-analogy .iq-explanation:not(:empty){ padding:6px 14px; }
-.iq-an-prompt{ --an-tile:clamp(48px, 10vh, 96px); flex-direction:row; flex-wrap:wrap; justify-content:center; gap:6px 12px; }
+.iq-an-prompt{ --an-tile:clamp(48px, min(13vh, calc((100vw - 330px) / 9)), 112px); flex-direction:row; flex-wrap:wrap; justify-content:center; gap:6px 12px; }
+.iq-an-few{ --an-tile:clamp(48px, min(14vh, calc((100vw - 200px) / 4)), 120px); }          /* one or two examples: room for bigger pictures */
 .iq-an-prompt .iq-prompt-label{ flex-basis:100%; text-align:center; }
 .iq-an-prompt .iq-analogy-row{ padding:6px 12px; gap:8px; border-width:2px; }
 .iq-an-prompt .iq-tile{ width:var(--an-tile); height:var(--an-tile); min-width:var(--an-tile); }
 
 @media (max-width:600px){
   .iq-tile, .iq-matrix-cell, .iq-option-btn{ width:60px; height:60px; min-width:60px; font-size:22px; }
-  .iq-an-prompt{ --an-tile:clamp(40px, 8vh, 64px); }                  /* a phone stacks the examples, so each one is a little smaller */
+  .iq-an-prompt{ --an-tile:clamp(40px, 8vh, 60px); }
+  .iq-an-few{ --an-tile:clamp(48px, 11vh, 84px); }                  /* a phone stacks the examples, so each one is a little smaller */
   .iq-tile-blank{ font-size:26px; }
   .iq-option-btn.iq-option-text{ font-size:20px; }
 }

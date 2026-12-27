@@ -233,7 +233,7 @@ function run(opts){
 
   // ---- R6: scope of the change ----
   test('R6 scope: production changes since the reference are confined to the odd-one-out work (iq-visual.js oddone and analogies sections, iq-odd-core.js, iq-analogy-engine.js, the drawing margin in iq-shapes.js, the new iq-odd-*.js files, index.html script tags, one added iq.css block)', () => {
-    const changed = git(['diff', '--name-only', ref]).split('\n').filter(Boolean).filter(f => !f.startsWith('_tests/'));
+    const changed = git(['diff', '--name-only', ref]).split('\n').filter(Boolean).filter(f => !f.startsWith('_tests/') && f !== 'HANDOFF.md');          // HANDOFF.md is documentation, not production code
     const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean).filter(f => !f.startsWith('_tests/'));
     const allowedChanged = ['js/iq-visual.js', 'js/iq-odd-core.js', 'index.html', 'css/iq.css', 'js/iq-odd-basic.js', 'js/iq-odd-geo.js', 'js/iq-odd-motion.js', 'js/iq-odd-relation.js', 'js/iq-odd-assembly.js', 'js/iq-odd-combo.js', 'js/iq-odd-insight.js', 'js/iq-odd-logic.js', 'js/iq-analogy-engine.js', 'js/iq-shapes.js'], allowedNew = ['js/iq-odd-basic.js', 'js/iq-odd-geo.js', 'js/iq-odd-motion.js', 'js/iq-odd-relation.js', 'js/iq-odd-assembly.js', 'js/iq-odd-combo.js', 'js/iq-odd-insight.js', 'js/iq-odd-logic.js', 'js/iq-analogy-engine.js'];
     const okChanged = changed.every(f => allowedChanged.includes(f));
