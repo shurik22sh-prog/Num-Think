@@ -17,6 +17,7 @@
 //   node _tests/run.js logic                         focused tests of the overlay, balance and induce families (rules re-derived from the rendered SVG, level gating, must-reject fixtures)
 //   node _tests/run.js analogy                       focused tests of the upgraded shape-analogies game (rule library rebuilt independently, every question checked, renderer, level gating)
 //   node _tests/run.js english                       focused tests of the English section (one right answer, same-sound letters never together, plural spelling and level order, a/an rule, memory boards, ltr marking)
+//   node _tests/run.js numberline                    focused tests of the number-line section (every game and level: one right answer, the line never writes the answer, order and comparisons exact, jumps add up, ltr numbers)
 //   node _tests/run.js baseline [--n=20000] [--seed=1] [--dom=300]
 //                                                    measure the real game and COMPARE with the stored baseline
 //   node _tests/run.js all                           selftest, regression, variants, symmetry, ratio, then baseline (the normal full run)
@@ -226,6 +227,17 @@ function printEnglish(){
   const passed = res.filter(t => t.pass).length;
   summary.push('english: ' + passed + '/' + res.length + ' passed' + (passed === res.length ? '' : '  <-- FAILURES'));
 }
+function printNumberline(){
+  const S = require('./suites/numberline');
+  const res = S.run();
+  console.log('\n=== NUMBER LINE ===');
+  for (const t of res){
+    console.log((t.pass ? 'PASS ' : 'FAIL ') + t.name + (t.info ? '\n       ' + t.info : ''));
+    if (!t.pass) failed = true;
+  }
+  const passed = res.filter(t => t.pass).length;
+  summary.push('numberline: ' + passed + '/' + res.length + ' passed' + (passed === res.length ? '' : '  <-- FAILURES'));
+}
 
 function printBaseline(){
   const B = require('./suites/baseline');
@@ -288,8 +300,9 @@ if (cmd === 'insight' || cmd === 'all') printInsight();
 if (cmd === 'logic' || cmd === 'all') printLogic();
 if (cmd === 'analogy' || cmd === 'all') printAnalogy();
 if (cmd === 'english' || cmd === 'all') printEnglish();
+if (cmd === 'numberline' || cmd === 'all') printNumberline();
 if (cmd === 'baseline' || cmd === 'all') printBaseline();
-if (!['selftest', 'regression', 'variants', 'symmetry', 'ratio', 'orientation', 'parts', 'props', 'topology', 'stack', 'net', 'advanced', 'insight', 'logic', 'analogy', 'english', 'baseline', 'all'].includes(cmd)){ console.log('unknown command ' + cmd); failed = true; }
+if (!['selftest', 'regression', 'variants', 'symmetry', 'ratio', 'orientation', 'parts', 'props', 'topology', 'stack', 'net', 'advanced', 'insight', 'logic', 'analogy', 'english', 'numberline', 'baseline', 'all'].includes(cmd)){ console.log('unknown command ' + cmd); failed = true; }
 
 console.log('\n=== SUMMARY (' + cmd + ') ===');
 summary.forEach(s => console.log(s));

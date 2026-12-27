@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/iq.css">
 <link rel="stylesheet" href="css/fractions.css">
 <link rel="stylesheet" href="css/english.css">
+<link rel="stylesheet" href="css/numberline.css">
 </head>
 <body>
 <div id="app">
@@ -24,7 +25,7 @@
       <button class="menu-btn hero-math" data-nav="main">
         <span class="emoji">🔢</span>
         <span>חשבון ומתמטיקה</span>
-        <span class="label-sub">לוח הכפל, אימוני חשיבה ושברים</span>
+        <span class="label-sub">לוח הכפל, אימוני חשיבה, שברים וציר המספרים</span>
       </button>
       <button class="menu-btn hero-en" data-nav="en-menu">
         <span class="emoji">🔤</span>
@@ -55,6 +56,11 @@
         <span class="emoji">🍕</span>
         <span>שברים</span>
         <span class="label-sub">שבעה משחקי שברים</span>
+      </button>
+      <button class="menu-btn hero-nl" data-nav="nl-menu">
+        <span class="emoji">📏</span>
+        <span>ציר המספרים</span>
+        <span class="label-sub">מספרים חיוביים ושליליים (כיתה ז)</span>
       </button>
     </div>
   </main>
@@ -382,6 +388,17 @@
 
   <div id="iq-screens-root"></div>
 
+  <main id="nl-menu" class="menu-screen hidden">
+    <div class="activity-topbar" style="max-width:900px;">
+      <button class="btn back" data-back="main">➡ חזרה לחשבון</button>
+      <span class="activity-title">📏 ציר המספרים</span>
+      <span style="width:120px"></span>
+    </div>
+    <div class="menu-grid" id="nl-menu-grid"></div>
+  </main>
+
+  <div id="nl-screens-root"></div>
+
   <main id="en-menu" class="menu-screen hidden">
     <div class="activity-topbar" style="max-width:900px;">
       <button class="btn back" data-back="home">➡ חזרה למסך הבית</button>
@@ -415,11 +432,14 @@
 <script src="js/iq-matrix3.js"></script>
 <script src="js/fractions-shapes.js"></script>
 <script src="js/fractions-games.js"></script>
+<script src="js/nl-axis.js"></script>
+<script src="js/nl-core.js"></script>
+<script src="js/nl-games.js"></script>
 <script src="js/en-core.js"></script>
 <script src="js/en-data.js"></script>
 <script src="js/en-letters.js"></script>
 <script src="js/en-plural.js"></script>
 <script src="js/en-articles.js"></script>
-<script>buildAllIQScreens(); buildAllEnScreens();</script>
+<script>buildAllIQScreens(); buildAllEnScreens(); buildAllNlScreens();</script>
 </body>
 </html>
