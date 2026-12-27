@@ -1,0 +1,162 @@
+'use strict';
+
+/* ============ English: letter games ============ */
+
+function enLetterPair(L, cls){ return enText(L.u + ' ' + L.l, 'en-letter-pair' + (cls ? ' ' + cls : '')); }
+function enSoundLine(L){
+  return heSay(L.sound, 'he-sound-inline') + ' כמו ' + (L.pos === 'end' ? 'בסוף ' : 'ב') + '-' + enText(L.word) + ' ' + L.emoji;
+}
+
+/* ---- 1. the letter board: learn every letter (capital, small, sound, name, example word) ---- */
+registerEnGame({
+  key: 'abc', group: 'letters', kind: 'custom', icon: '📖', title: 'הכירו את האותיות', subtitle: 'אות גדולה, אות קטנה ואיך היא נשמעת',
+  build(section, game){
+    section.innerHTML = enTopbar(game) +
+      '<div class="en-abc-card" id="en-abc-card"></div>' +
+      '<div class="en-abc-nav" dir="ltr">' +
+        '<button class="btn back" id="en-abc-prev">◀ <span dir="rtl">הקודמת</span></button>' +
+        '<button class="btn back" id="en-abc-next"><span dir="rtl">הבאה</span> ▶</button>' +
+      '</div>' +
+      '<div class="en-abc-grid" id="en-abc-grid" dir="ltr"></div>';
+    const grid = section.querySelector('#en-abc-grid');
+    EN_LETTERS.forEach((L, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'en-abc-tile' + (L.vowel ? ' en-vowel' : '');
+      b.innerHTML = enText(L.u + L.l);
+      b.addEventListener('click', () => game.show(i));
+      grid.appendChild(b);
+    });
+    section.querySelector('#en-abc-prev').addEventListener('click', () => game.show((game.index + 25) % 26));
+    section.querySelector('#en-abc-next').addEventListener('click', () => game.show((game.index + 1) % 26));
+  },
+  index: 0,
+  show(i){
+    this.index = i;
+    const L = EN_LETTERS[i];
+    document.getElementById('en-abc-card').innerHTML =
+      '<div class="en-abc-big">' + enText(L.u, 'en-abc-upper') + enText(L.l, 'en-abc-lower') + '</div>' +
+      '<div class="en-abc-info">' +
+        '<div class="en-abc-row"><span class="en-abc-key">איך היא נשמעת:</span> ' + heSay(L.sound, 'he-sound-big') + '</div>' +
+        '<div class="en-abc-row">' + L.emoji + ' ' + enText(L.word, 'en-abc-word') + ' <span class="en-abc-he">(' + L.he + ')</span> ' + enSpeakBtn(L.word, 'מילה') + '</div>' +
+        '<div class="en-abc-row en-abc-name"><span class="en-abc-key">שם האות:</span> ' + heSay(L.name) + ' ' + enSpeakBtn(L.nameSay, 'שם') + '</div>' +
+        (L.vowel ? '<div class="en-abc-row en-abc-note">⭐ אות תנועה (vowel)</div>' : '') +
+        (L.pos === 'end' ? '<div class="en-abc-row en-abc-note">את הצליל של ' + enText('x') + ' שומעים בדרך כלל בסוף המילה</div>' : '') +
+      '</div>';
+    document.querySelectorAll('.en-abc-tile').forEach((t, k) => t.classList.toggle('active', k === i));
+  },
+  init(game){ game.show(game.index); }
+});
+
+/* ---- 2. capital and small letters ---- */
+// tiers: 1 capital -> small, letters that look the same in both sizes, 3 options; 2 all letters; 3 four options;
+// 4 small -> capital; 5 look-alike distractors (b d p q ...); 6 both directions, look-alikes, five options
+const EN_SAME_SHAPE = 'cosuvwxzkp';
+function enCaseQuestion(tier){
+  const pool = tier === 1 ? EN_LETTERS.filter(L => EN_SAME_SHAPE.includes(L.l)) : EN_LETTERS;
+  const L = pickOne(pool);
+  const toSmall = tier <= 3 ? true : tier === 4 ? false : Math.random() < 0.5;
+  const nOpts = tier <= 2 ? 3 : tier <= 5 ? 4 : 5;
+  const answerCh = toSmall ? L.l : L.u;
+  let distract = [];
+  if (tier >= 5){
+    const look = (toSmall ? EN_LOOKALIKE_LOWER[L.l] : EN_LOOKALIKE_UPPER[L.u]) || '';
+    distract = enSample(look.split(''), nOpts - 1);
+  }
+  const others = shuffle(EN_LETTERS.map(x => (toSmall ? x.l : x.u)).filter(c => c !== answerCh && !distract.includes(c)));
+  while (distract.length < nOpts - 1) distract.push(others.pop());
+  return {
+    id: 'case-' + L.l + (toSmall ? 's' : 'c'),
+    prompt: '<div class="en-ask">' + (toSmall ? 'מצאו את האות הקטנה של' : 'מצאו את האות הגדולה של') + '</div>' +
+      enText(toSmall ? L.u : L.l, 'en-huge'),
+    options: [{ html: enText(answerCh, 'en-opt-letter'), correct: true, key: answerCh }]
+      .concat(distract.map(c => ({ html: enText(c, 'en-opt-letter'), correct: false, key: c }))),
+    explain: 'נכון! ' + enLetterPair(L) + ' — זו אותה אות. ' + enSoundLine(L),
+    say: L.nameSay,
+    optionsClass: 'en-options-letters'
+  };
+}
+registerEnGame({
+  key: 'case', group: 'letters', icon: '🔠', title: 'אות גדולה, אות קטנה', subtitle: 'מצאו את הזוג', maxTier: 6,
+  rule: tier => 'לכל אות באנגלית יש שתי צורות: <b>גדולה</b> (' + enText('A B C') + ') ו<b>קטנה</b> (' + enText('a b c') + '). ' +
+    (tier >= 5 ? 'שימו לב לאותיות שדומות זו לזו, כמו ' + enText('b d p q') + '.' : 'לחצו על הצורה השנייה של אותה אות.'),
+  makeQuestion: enCaseQuestion
+});
+
+/* ---- 3. letter sounds ---- */
+// tiers: 1 letter -> sound, consonants only, 3 options; 2 all letters, 4 options; 3 sound (+ example word) -> capital letter;
+// 4 sound only -> small letter; 5 both directions with sounds that are easy to mix up
+function enSoundQuestion(tier){
+  const pool = tier === 1 ? EN_LETTERS.filter(L => !L.vowel) : EN_LETTERS;
+  const L = pickOne(pool);
+  const toSound = tier <= 2 ? true : tier <= 4 ? false : Math.random() < 0.5;
+  const nOpts = tier === 1 ? 3 : 4;
+  const candidates = EN_LETTERS.filter(x => x.group !== L.group && (tier > 1 || !x.vowel));
+  let distract = [];
+  if (tier >= 5){
+    const near = (EN_SOUND_NEIGHBOURS[L.group] || '').split('');
+    distract = enPickDistinct(candidates.filter(x => near.includes(x.group)), nOpts - 1, x => x.group);
+  }
+  distract = distract.concat(enPickDistinct(candidates, nOpts - 1 - distract.length, x => x.group, distract.map(x => x.group).concat([L.group])));
+  const small = tier === 4 || (tier >= 5 && Math.random() < 0.5);
+  const letterOpt = x => ({ html: enText(small ? x.l : x.u, 'en-opt-letter'), correct: x === L, key: x.l, group: x.group });
+  const soundOpt = x => ({ html: heSay(x.sound, 'he-opt-sound'), correct: x === L, key: x.sound, group: x.group });
+  const explain = 'האות ' + enLetterPair(L) + ' נשמעת ' + enSoundLine(L) + ' ' + enSpeakBtn(L.word);
+  if (toSound){
+    return {
+      id: 'snd-' + L.l + '-ls',
+      prompt: '<div class="en-ask">איך נשמעת האות?</div>' + enLetterPair(L, 'en-huge'),
+      options: [L].concat(distract).map(soundOpt),
+      explain, say: L.word, optionsClass: 'en-options-sounds'
+    };
+  }
+  const hint = tier === 3 ? '<div class="en-hint">' + L.emoji + '</div>' : '';
+  return {
+    id: 'snd-' + L.l + '-sl',
+    prompt: '<div class="en-ask">איזו אות נשמעת כך?</div>' +
+      '<div class="en-sound-prompt">' + heSay(L.sound, 'he-sound-huge') + enSpeakBtn(L.word) + '</div>' + hint,
+    options: [L].concat(distract).map(letterOpt),
+    explain, say: L.word, optionsClass: 'en-options-letters'
+  };
+}
+registerEnGame({
+  key: 'sounds', group: 'letters', icon: '👂', title: 'צלילי האותיות', subtitle: 'איך נשמעת כל אות', maxTier: 5,
+  rule: tier => tier <= 2
+    ? 'מסתכלים על האות ובוחרים איך היא נשמעת. הצליל כתוב באותיות עבריות.'
+    : 'שומעים צליל (לחצו על 🔊 כדי לשמוע מילה שמתחילה בו) ובוחרים את האות.' +
+      ' <b>שימו לב:</b> ' + enText('C') + ' ו-' + enText('K') + ' נשמעות שתיהן ' + heSay('ק') + ', ולכן הן אף פעם לא מופיעות יחד.',
+  makeQuestion: enSoundQuestion
+});
+
+/* ---- 4. which letter does the word start with? ---- */
+// tiers: 1 picture + the word with its first letter missing, 3 options; 2 four options; 3 picture and sound only;
+// 4 sounds that are easy to mix up; 5 capital letters, five options
+function enFirstLetterQuestion(tier){
+  const item = pickOne(EN_FIRST_LETTER_WORDS);
+  const L = enLetter(item.w[0]);
+  const nOpts = tier === 1 ? 3 : tier <= 4 ? 4 : 5;
+  const candidates = EN_LETTERS.filter(x => x.group !== L.group && x.l !== 'x');
+  let distract = [];
+  if (tier >= 4){
+    const near = (EN_SOUND_NEIGHBOURS[L.group] || '').split('');
+    distract = enPickDistinct(candidates.filter(x => near.includes(x.group)), Math.min(2, nOpts - 1), x => x.group);
+  }
+  distract = distract.concat(enPickDistinct(candidates, nOpts - 1 - distract.length, x => x.group, distract.map(x => x.group).concat([L.group])));
+  const caps = tier >= 5;
+  const skeleton = tier <= 2 ? enText('_' + item.w.slice(1), 'en-skeleton') : '';
+  return {
+    id: 'first-' + item.w,
+    prompt: '<div class="en-ask">באיזו אות מתחילה המילה?</div>' +
+      '<div class="en-first-pic">' + enPic(item.e, 1, 'en-pic-big') + enSpeakBtn(item.w) + '</div>' + skeleton,
+    options: [L].concat(distract).map(x => ({ html: enText(caps ? x.u : x.l, 'en-opt-letter'), correct: x === L, key: x.l, group: x.group })),
+    explain: item.e + ' ' + enText(item.w, 'en-word-strong') + ' מתחילה באות ' + enLetterPair(L) + ' — ' + heSay(L.sound),
+    say: item.w, optionsClass: 'en-options-letters'
+  };
+}
+registerEnGame({
+  key: 'first', group: 'letters', icon: '🖼️', title: 'באיזו אות זה מתחיל?', subtitle: 'תמונה, צליל ואות ראשונה', maxTier: 5,
+  rule: tier => tier <= 2
+    ? 'רואים תמונה ומילה שחסרה לה האות הראשונה. לחצו על 🔊 כדי לשמוע אותה.'
+    : 'רואים תמונה. לחצו על 🔊 כדי לשמוע את המילה. באיזו אות היא מתחילה?',
+  makeQuestion: enFirstLetterQuestion
+});

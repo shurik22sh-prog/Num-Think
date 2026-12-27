@@ -3,22 +3,43 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
-<title>מספרים וחשיבה</title>
+<title>מספרים, חשיבה ואנגלית</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Andika:wght@400;700&family=Noto+Sans+Hebrew:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/multiplication.css">
 <link rel="stylesheet" href="css/iq.css">
 <link rel="stylesheet" href="css/fractions.css">
+<link rel="stylesheet" href="css/english.css">
 </head>
 <body>
 <div id="app">
   <header class="app-header">
-    <h1>🔢 מספרים וחשיבה 🧠</h1>
-    <div class="subtitle">תרגול כפל, אימוני חשיבה ושברים</div>
+    <h1>🔢 מספרים, חשיבה ואנגלית 🔤</h1>
+    <div class="subtitle">חשבון, אימוני חשיבה ולימוד אנגלית</div>
   </header>
 
-  <main id="main-menu" class="menu-screen">
+  <main id="home-menu" class="menu-screen">
+    <div class="menu-grid menu-grid-hero">
+      <button class="menu-btn hero-math" data-nav="main">
+        <span class="emoji">🔢</span>
+        <span>חשבון ומתמטיקה</span>
+        <span class="label-sub">לוח הכפל, אימוני חשיבה ושברים</span>
+      </button>
+      <button class="menu-btn hero-en" data-nav="en-menu">
+        <span class="emoji">🔤</span>
+        <span>אנגלית</span>
+        <span class="label-sub">אותיות, יחיד ורבים, <span class="en" dir="ltr" lang="en">a</span> ו-<span class="en" dir="ltr" lang="en">an</span></span>
+      </button>
+    </div>
+  </main>
+
+  <main id="main-menu" class="menu-screen hidden">
+    <div class="activity-topbar" style="max-width:900px;">
+      <button class="btn back" data-back="home">➡ חזרה למסך הבית</button>
+      <span class="activity-title">🔢 חשבון ומתמטיקה</span>
+      <span style="width:120px"></span>
+    </div>
     <div class="menu-grid menu-grid-hero">
       <button class="menu-btn hero-mult" data-nav="mult-menu">
         <span class="emoji">🔢</span>
@@ -40,7 +61,7 @@
 
   <main id="mult-menu" class="menu-screen hidden">
     <div class="activity-topbar" style="max-width:900px;">
-      <button class="btn back" data-back="main">➡ חזרה לתפריט הראשי</button>
+      <button class="btn back" data-back="main">➡ חזרה לחשבון</button>
       <span class="activity-title">🔢 לוח הכפל</span>
       <span style="width:120px"></span>
     </div>
@@ -80,7 +101,7 @@
 
   <main id="iq-menu" class="menu-screen hidden">
     <div class="activity-topbar" style="max-width:900px;">
-      <button class="btn back" data-back="main">➡ חזרה לתפריט הראשי</button>
+      <button class="btn back" data-back="main">➡ חזרה לחשבון</button>
       <span class="activity-title">🧠 אימוני חשיבה</span>
       <span style="width:120px"></span>
     </div>
@@ -89,7 +110,7 @@
 
   <main id="frac-menu" class="menu-screen hidden">
     <div class="activity-topbar" style="max-width:900px;">
-      <button class="btn back" data-back="main">➡ חזרה לתפריט הראשי</button>
+      <button class="btn back" data-back="main">➡ חזרה לחשבון</button>
       <span class="activity-title">🍕 שברים</span>
       <span style="width:120px"></span>
     </div>
@@ -360,6 +381,17 @@
   </section>
 
   <div id="iq-screens-root"></div>
+
+  <main id="en-menu" class="menu-screen hidden">
+    <div class="activity-topbar" style="max-width:900px;">
+      <button class="btn back" data-back="home">➡ חזרה למסך הבית</button>
+      <span class="activity-title">🔤 אנגלית</span>
+      <span style="width:120px"></span>
+    </div>
+    <div class="en-menu-groups" id="en-menu-groups"></div>
+  </main>
+
+  <div id="en-screens-root"></div>
 </div>
 
 <div id="confetti-layer"></div>
@@ -383,6 +415,11 @@
 <script src="js/iq-matrix3.js"></script>
 <script src="js/fractions-shapes.js"></script>
 <script src="js/fractions-games.js"></script>
-<script>buildAllIQScreens();</script>
+<script src="js/en-core.js"></script>
+<script src="js/en-data.js"></script>
+<script src="js/en-letters.js"></script>
+<script src="js/en-plural.js"></script>
+<script src="js/en-articles.js"></script>
+<script>buildAllIQScreens(); buildAllEnScreens();</script>
 </body>
 </html>
