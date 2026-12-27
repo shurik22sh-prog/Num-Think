@@ -82,10 +82,14 @@ const EnSpeech = (function(){
     }
     synth.cancel();
     String(text).split('|').forEach(part => {
+      // per-text tuning (en-data.js): a slower speed, or another installed voice that says this text better;
+      // a voice that is not on this device is simply skipped and the usual voice is used
+      const tune = (typeof EN_SPEECH_TUNING !== 'undefined' && EN_SPEECH_TUNING[part]) || {};
       const u = new SpeechSynthesisUtterance(part);
       u.lang = 'en-US';
-      if (voice) u.voice = voice;
-      u.rate = rate || 0.8;
+      const special = tune.voice ? (synth.getVoices() || []).find(v => /^en/i.test(v.lang) && v.name.includes(tune.voice)) : null;
+      if (special || voice) u.voice = special || voice;
+      u.rate = rate || tune.rate || 0.8;
       synth.speak(u);                                   // queued: the parts play one after another
     });
     return true;

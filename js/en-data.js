@@ -5,14 +5,15 @@
 // The 26 letters. sound = how the letter usually sounds, written in Hebrew (with niqqud);
 // group = letters that sound the same to a Hebrew speaker share a group (C/K both "ק", A/U both "אַ"),
 // and a question never offers two letters of the same group, so its answer is always unique.
-// name = the letter's name in Hebrew letters; nameSay = what the English voice reads to say the name.
+// name = the letter's name in Hebrew letters; nameSay = what the English voice reads to say the name (a lone capital letter is
+// read as its name; spelled forms like "bee" where that sounded right). EN_SPEECH_TUNING adjusts single texts where needed.
 // word / emoji / he = an example word that starts with the letter (X: the word ends with it, pos 'end').
 const EN_LETTERS = [
   { u: 'A', l: 'a', sound: 'אַ', group: 'a', name: 'אֵיי', nameSay: 'A', word: 'apple', emoji: '🍎', he: 'תפוח', vowel: true },
   { u: 'B', l: 'b', sound: 'בּ', group: 'b', name: 'בִּי', nameSay: 'bee', word: 'ball', emoji: '⚽', he: 'כדור' },
   { u: 'C', l: 'c', sound: 'ק', group: 'k', name: 'סִי', nameSay: 'see', word: 'cat', emoji: '🐱', he: 'חתול' },
   { u: 'D', l: 'd', sound: 'ד', group: 'd', name: 'דִּי', nameSay: 'dee', word: 'dog', emoji: '🐶', he: 'כלב' },
-  { u: 'E', l: 'e', sound: 'אֶ', group: 'e', name: 'אִי', nameSay: 'ee', word: 'egg', emoji: '🥚', he: 'ביצה', vowel: true },
+  { u: 'E', l: 'e', sound: 'אֶ', group: 'e', name: 'אִי', nameSay: 'E', word: 'egg', emoji: '🥚', he: 'ביצה', vowel: true },
   { u: 'F', l: 'f', sound: 'פ', group: 'f', name: 'אֶף', nameSay: 'ef', word: 'fish', emoji: '🐟', he: 'דג' },
   { u: 'G', l: 'g', sound: 'ג', group: 'g', name: "גִ'י", nameSay: 'gee', word: 'goat', emoji: '🐐', he: 'עז' },
   { u: 'H', l: 'h', sound: 'ה', group: 'h', name: "אֵייץ'", nameSay: 'aitch', word: 'hat', emoji: '🎩', he: 'כובע' },
@@ -35,6 +36,10 @@ const EN_LETTERS = [
   { u: 'Y', l: 'y', sound: 'י', group: 'y', name: 'וַואי', nameSay: 'why', word: 'yo-yo', emoji: '🪀', he: 'יו-יו' },
   { u: 'Z', l: 'z', sound: 'ז', group: 'z', name: 'זִי', nameSay: 'zee', word: 'zebra', emoji: '🦓', he: 'זברה' }
 ];
+
+// per-text speech tuning, chosen by listening: "A" came out clipped at the normal speed; "gee" (G) and "jay" (J) sound
+// right in the Windows voices David and Mark. A voice missing on a device is skipped (the site's usual voice is used).
+const EN_SPEECH_TUNING = { A: { rate: 0.5 }, gee: { voice: 'David' }, jay: { voice: 'Mark' } };
 
 // letters that look alike (for harder distractors in the capital / small letter game)
 const EN_LOOKALIKE_LOWER = { b: 'dpqh', d: 'bpqa', p: 'qbdg', q: 'pgdb', m: 'nwu', n: 'mhu', u: 'nvw', w: 'vmu', v: 'wuy', i: 'jlt', j: 'igy', l: 'it', t: 'fl', f: 'tl', h: 'nb', a: 'oed', e: 'ca', o: 'ac', c: 'eo', g: 'qy', y: 'vgj', r: 'n', s: 'z', z: 's', k: 'h', x: 'k' };
