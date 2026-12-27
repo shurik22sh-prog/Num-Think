@@ -36,7 +36,7 @@ function enArticleChoose(tier, withAdjective){
     id: 'art-' + phrase,
     prompt: '<div class="en-ask">מה כותבים לפני המילה: ' + enText('a') + ' או ' + enText('an') + '?</div>' +
       '<div class="en-art-line">' + enPic(noun.e, 1, 'en-pic-big') +
-        '<span class="en en-art-phrase" dir="ltr" lang="en"><span class="en-blank">___</span> ' +
+        '<span class="en en-art-phrase" dir="ltr" lang="en">' + enBlank(art) + ' ' +
           (adj ? enFirstLetterMark(adj.w) + ' ' + enEsc(noun.w) : enFirstLetterMark(noun.w)) + '</span></div>' +
       '<div class="en-he-gloss">' + (adj ? adj.he + ' · ' : '') + noun.he + '</div>',
     options: ['a', 'an'].map(x => ({ html: enText(x, 'en-opt-article'), correct: x === art, key: x })),
@@ -57,7 +57,7 @@ function enArticleReverseNoun(tier){
   return {
     id: 'artr-' + answer.w,
     prompt: '<div class="en-ask">איזו מילה מתאימה?</div>' +
-      '<div class="en-art-line"><span class="en en-art-phrase" dir="ltr" lang="en">' + enEsc(art) + ' <span class="en-blank">___</span></span></div>',
+      '<div class="en-art-line"><span class="en en-art-phrase" dir="ltr" lang="en">' + enEsc(art) + ' ' + enBlank(answer.w, 'en-blank-word') + '</span></div>',
     options: [answer].concat(wrong).map(n => ({ html: n.e + ' ' + enText(n.w, 'en-opt-word'), correct: n === answer, key: n.w })),
     explain: enText(art + ' ' + answer.w, 'en-word-strong') + ' ' + answer.e + ' — ' + enArticleWhy(answer.w),
     say: art + ' ' + answer.w,
@@ -75,7 +75,7 @@ function enArticleReverseAdjective(tier){
     id: 'arta-' + answer.w + '-' + noun.w,
     prompt: '<div class="en-ask">איזו מילה מתאימה?</div>' +
       '<div class="en-art-line">' + enPic(noun.e, 1, 'en-pic-big') +
-        '<span class="en en-art-phrase" dir="ltr" lang="en">' + enEsc(art) + ' <span class="en-blank">___</span> ' + enEsc(noun.w) + '</span></div>',
+        '<span class="en en-art-phrase" dir="ltr" lang="en">' + enEsc(art) + ' ' + enBlank(answer.w, 'en-blank-word') + ' ' + enEsc(noun.w) + '</span></div>',
     options: [answer].concat(wrong).map(a => ({ html: enText(a.w, 'en-opt-word') + ' <span class="en-opt-gloss">' + a.he + '</span>', correct: a === answer, key: a.w })),
     explain: enText(art + ' ' + answer.w + ' ' + noun.w, 'en-word-strong') + ' — ' + enArticleWhy(answer.w),
     say: art + ' ' + answer.w + ' ' + noun.w,

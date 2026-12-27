@@ -158,7 +158,9 @@ function enFirstLetterQuestion(tier){
   }
   distract = distract.concat(enPickDistinct(candidates, nOpts - 1 - distract.length, x => x.group, distract.map(x => x.group).concat([L.group])));
   const caps = tier >= 5;
-  const skeleton = tier <= 2 ? enText('_' + item.w.slice(1), 'en-skeleton') : '';
+  // the word with its first letter missing; from level 3 the word stays hidden until the answer, then shows with the letter in place
+  const skeleton = '<span class="en en-skeleton' + (tier >= 3 ? ' en-reveal' : '') + '" dir="ltr" lang="en">' +
+    enBlank(item.w[0], 'en-blank-letter') + enEsc(item.w.slice(1)) + '</span>';
   return {
     id: 'first-' + item.w,
     prompt: '<div class="en-ask">באיזו אות מתחילה המילה?</div>' +

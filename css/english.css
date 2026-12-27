@@ -64,7 +64,17 @@
 .en-pic-big{ font-size:clamp(40px,min(11vw,10vh),84px); }
 .en-pic-inline{ font-size:1.3em; }
 .en-art-phrase{ font-size:clamp(28px,min(7vw,6.5vh),52px); color:var(--ink); }
-.en-blank{ color:var(--orange-dark); letter-spacing:0.05em; }
+/* a gap is ONE solid line (not "___"); after a correct answer the answer sits on it in green */
+.en-blank{
+  display:inline-block; min-width:1.9em; height:1.1em; vertical-align:-0.15em;
+  border-bottom:0.09em solid var(--orange-dark); border-radius:2px;
+  text-align:center; line-height:1.1;
+}
+.en-blank.en-blank-letter{ min-width:0.62em; }
+.en-blank.en-blank-word{ min-width:3em; }
+.en-blank.filled{ min-width:0; color:var(--green-dark); border-bottom-color:var(--green); }
+.en-reveal{ visibility:hidden; }
+.en-reveal.shown{ visibility:visible; }
 .en-mark-vowel{ color:var(--red-dark); text-decoration:underline; text-underline-offset:5px; }
 .en-mark-cons{ color:var(--blue-dark); }
 

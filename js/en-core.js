@@ -40,6 +40,8 @@ function heSay(s, cls){ return '<span class="he-say' + (cls ? ' ' + cls : '') + 
 function enSpeakBtn(text, label){
   return '<button type="button" class="en-speak" data-say="' + enEsc(text) + '" title="השמעה">🔊' + (label ? ' <span>' + label + '</span>' : '') + '</button>';
 }
+// a gap in an English line, drawn as one solid line; after a correct answer it is filled with `fill`
+function enBlank(fill, cls){ return '<span class="en-blank' + (cls ? ' ' + cls : '') + '" data-fill="' + enEsc(fill) + '"></span>'; }
 function enRepeat(emoji, n){ return Array.from({ length: n }, () => emoji).join(''); }
 function enPic(emoji, n, cls){ return '<span class="en-pic' + (n > 1 ? ' en-pic-many' : '') + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + enRepeat(emoji, n) + '</span>'; }
 
@@ -190,6 +192,9 @@ function enAsk(game){
         btn.classList.add('correct');
         SoundFX.playCorrect();
         explEl.innerHTML = q.explain + (q.say && !q.explain.includes('data-say') ? ' ' + enSpeakBtn(q.say) : '');
+        // the answer goes into the gap in the question, and anything kept back until the answer (.en-reveal) appears
+        promptEl.querySelectorAll('[data-fill]').forEach(b => { b.textContent = b.getAttribute('data-fill'); b.classList.add('filled'); });
+        promptEl.querySelectorAll('.en-reveal').forEach(el => el.classList.add('shown'));
         enRecordResult(game, true);
         nextBtn.classList.remove('hidden');
       } else {
