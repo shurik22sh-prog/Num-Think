@@ -4,7 +4,7 @@
 // Everything below reads the rendered SVG only (pieces are <polygon>s; circles are polygonised), with test-side geometry.
 //
 // Rules under test:
-//   - the family and its four variants (square-2, square-4, circle-3, circle-4) are registered DISABLED (variants minTier 2 / 3 / 4 / 4);
+//   - the family and its four variants (square-2, square-4, circle-3, circle-4) are registered ENABLED (variants minTier 1 / 3 / 4 / 4);
 //   - every option is one whole shape (square 76 units, or circle radius 38, centred) split into the variant's number of pieces;
 //   - the pieces tile the whole exactly (areas add up, no overlap, no gap);
 //   - in the three normals the pieces are congruent (equal area and equal shape); in the odd option the smallest piece is at most 0.65 of the largest;
@@ -22,7 +22,7 @@ function test(name, fn){
 }
 const SCALE = Number(process.env.PARTS_SAMPLE_SCALE || 1);
 const VARIANTS = [
-  { key: 'square-2', minTier: 2, whole: 'square', n: 2 }, { key: 'square-4', minTier: 3, whole: 'square', n: 4 },
+  { key: 'square-2', minTier: 1, whole: 'square', n: 2 }, { key: 'square-4', minTier: 3, whole: 'square', n: 4 },
   { key: 'circle-3', minTier: 4, whole: 'circle', n: 3 }, { key: 'circle-4', minTier: 4, whole: 'circle', n: 4 }
 ];
 const EXPLANATION = 'בשלוש הצורות החלוקה היא לחלקים שווים - בצורה שנבחרה החלקים אינם שווים.';
@@ -92,7 +92,7 @@ function forced(key){
 }
 
 function run(){
-  test('PARTS-1 registry: family "parts" exists and is ENABLED; variants square-2 / square-4 / circle-3 / circle-4 are ENABLED with minTier 2 / 3 / 4 / 4', () => {
+  test('PARTS-1 registry: family "parts" exists and is ENABLED; variants square-2 / square-4 / circle-3 / circle-4 are ENABLED with minTier 1 / 3 / 4 / 4 (square-2 moved to level 1 in 209b49e, "earlier unlocks")', () => {
     const p = H.loadProject(); const fam = p.evalIn('IQ_ODD_FAMILIES').find(f => f.key === 'parts');
     if (!fam) return { pass: false, info: 'family not registered' };
     const reg = p.evalIn('IQ_ODD_VARIANTS').parts; if (!reg) return { pass: false, info: 'no variants registered' };
@@ -103,10 +103,10 @@ function run(){
     return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.join(' | ') : 'ok' };
   });
 
-  test('PARTS-2 shipped settings: with the real defaults "parts" is asked from tier 2 and never before (3,000 oddone questions)', () => {
-    const p = H.loadProject(); p.seed(5); let before = 0, from = 0;
-    for (let t = 1; t <= 6; t++) for (let i = 0; i < 500; i++){ const f = p.ctx.iqOddGenerate(t).family; if (f === 'parts'){ if (t < 2) before++; else from++; } }
-    return { pass: before === 0 && from > 0, info: 'asked before tier 2: ' + before + ' | asked from tier 2: ' + from };
+  test('PARTS-2 shipped settings: with the real defaults "parts" is asked from tier 1, and on every tier only with variants already unlocked there (3,000 oddone questions)', () => {
+    const p = H.loadProject(); p.seed(5); const perTier = [0, 0, 0, 0, 0, 0, 0], early = [];
+    for (let t = 1; t <= 6; t++) for (let i = 0; i < 500; i++){ const r = p.ctx.iqOddGenerate(t); if (r.family !== 'parts') continue; perTier[t]++; const v = VARIANTS.find(x => x.key === r.variant); if (!v || t < v.minTier) early.push('tier ' + t + ': ' + r.variant); }
+    return { pass: perTier.slice(1).every(n => n > 0) && !early.length, info: 'asked per tier 1-6: ' + perTier.slice(1).join('/') + (early.length ? ' | WRONG: ' + early.slice(0, 5).join(', ') : '') };
   });
 
   VARIANTS.forEach((v, idx) => {

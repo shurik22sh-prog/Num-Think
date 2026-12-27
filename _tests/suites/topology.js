@@ -1,7 +1,7 @@
 'use strict';
 // Focused tests of the topology family (key 'topology'): holes in cell figures and chains of beads. Everything is derived from the
 // rendered SVG (paths are parsed here, circles via the shared parser) with test-side geometry. Rules under test:
-//   - the family and its variants (hole-missing, hole-extra, chain) are registered DISABLED (family minTier 2; variants 3 / 2 / 3);
+//   - the family and its variants (hole-missing, hole-extra, chain) are registered ENABLED (family minTier 1; variants 3 / 1 / 3);
 //   - holes: four figures on a 4x4 grid (cells of 20 units), same number of cells, pairwise non-congruent silhouettes, three with the
 //     same number of closed holes and one different, bounding boxes within one cell, the odd figure's outline length inside the
 //     range of the normals', no two cells touching only at a corner;
@@ -20,7 +20,7 @@ function test(name, fn){
 const SCALE = Number(process.env.TOPO_SAMPLE_SCALE || 1);
 const VARIANTS = [
   { key: 'hole-missing', minTier: 3, kind: 'cells', normal: 1, odd: 0, text: 'בשלוש הצורות יש חור סגור - בצורה שנבחרה אין חור סגור.' },
-  { key: 'hole-extra', minTier: 2, kind: 'cells', normal: 0, odd: 1, text: 'בשלוש הצורות אין חור סגור - בצורה שנבחרה יש חור סגור.' },
+  { key: 'hole-extra', minTier: 1, kind: 'cells', normal: 0, odd: 1, text: 'בשלוש הצורות אין חור סגור - בצורה שנבחרה יש חור סגור.' },
   { key: 'chain', minTier: 3, kind: 'beads', text: 'בשלוש הצורות כל החרוזים מחוברים לשרשרת אחת - בצורה שנבחרה השרשרת שבורה לשני חלקים.' }
 ];
 
@@ -97,21 +97,21 @@ function forced(key){
 }
 
 function run(){
-  test('TOPO-1 registry: family "topology" is ENABLED (minTier 2); variants hole-missing / hole-extra / chain are ENABLED with minTier 3 / 2 / 3', () => {
+  test('TOPO-1 registry: family "topology" is ENABLED (minTier 1); variants hole-missing / hole-extra / chain are ENABLED with minTier 3 / 1 / 3 (family and hole-extra moved to level 1 in 209b49e, "earlier unlocks")', () => {
     const p = H.loadProject(); const fam = p.evalIn('IQ_ODD_FAMILIES').find(f => f.key === 'topology');
     if (!fam) return { pass: false, info: 'family not registered' };
     const reg = p.evalIn('IQ_ODD_VARIANTS').topology; if (!reg) return { pass: false, info: 'no variants' };
     const bad = [];
-    if (fam.enabled !== true || fam.minTier !== 2) bad.push('family enabled=' + fam.enabled + ' minTier=' + fam.minTier);
+    if (fam.enabled !== true || fam.minTier !== 1) bad.push('family enabled=' + fam.enabled + ' minTier=' + fam.minTier);
     if (reg.map(x => x.key).join() !== VARIANTS.map(x => x.key).join()) bad.push('keys ' + reg.map(x => x.key).join());
     VARIANTS.forEach(v => { const r = reg.find(x => x.key === v.key); if (!r) return; if (r.enabled !== true) bad.push(v.key + ' not enabled'); if (r.minTier !== v.minTier) bad.push(v.key + ' minTier=' + r.minTier); });
     return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.join(' | ') : 'ok' };
   });
 
-  test('TOPO-2 shipped settings: with the real defaults "topology" is asked from tier 2 and never before (3,000 oddone questions)', () => {
-    const p = H.loadProject(); p.seed(5); let before = 0, from = 0;
-    for (let t = 1; t <= 6; t++) for (let i = 0; i < 500; i++){ const f = p.ctx.iqOddGenerate(t).family; if (f === 'topology'){ if (t < 2) before++; else from++; } }
-    return { pass: before === 0 && from > 0, info: 'asked before tier 2: ' + before + ' | asked from tier 2: ' + from };
+  test('TOPO-2 shipped settings: with the real defaults "topology" is asked from tier 1, and on every tier only with variants already unlocked there (3,000 oddone questions)', () => {
+    const p = H.loadProject(); p.seed(5); const perTier = [0, 0, 0, 0, 0, 0, 0], early = [];
+    for (let t = 1; t <= 6; t++) for (let i = 0; i < 500; i++){ const r = p.ctx.iqOddGenerate(t); if (r.family !== 'topology') continue; perTier[t]++; const v = VARIANTS.find(x => x.key === r.variant); if (!v || t < v.minTier) early.push('tier ' + t + ': ' + r.variant); }
+    return { pass: perTier.slice(1).every(n => n > 0) && !early.length, info: 'asked per tier 1-6: ' + perTier.slice(1).join('/') + (early.length ? ' | WRONG: ' + early.slice(0, 5).join(', ') : '') };
   });
 
   VARIANTS.forEach((v, idx) => {
