@@ -248,7 +248,7 @@
 .en-memory-status{ font-weight:700; opacity:0.75; }
 .en-memory-grid{
   display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px;
-  width:100%; max-width:600px;
+  width:100%; max-width:min(600px, 86vh);      /* a short window gets smaller cards, so a full board still fits */
 }
 .en-mem-card{
   position:relative; aspect-ratio:3/2;
@@ -265,6 +265,9 @@
 .en-mem-card.open .en-mem-face{ display:flex; align-items:center; justify-content:center; height:100%; }
 .en-mem-card.matched{ border-color:var(--green-dark); background:rgba(6,214,160,0.18); cursor:default; }
 .en-mem-word{ font-size:clamp(20px,4vw,30px); color:var(--ink); }
+.en-mem-letter{ font-size:clamp(32px,6vh,54px); font-weight:700; line-height:1; }
+.en-mem-upper{ color:#3451D1; }              /* the colours of the letter board: capital blue, small pink */
+.en-mem-lower{ color:#D6336C; }
 .en-mem-pic{ font-size:clamp(16px,3.6vw,32px); white-space:nowrap; letter-spacing:0; }
 
 @media (max-width:600px){

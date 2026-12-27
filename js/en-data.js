@@ -2,41 +2,41 @@
 
 /* ============ English section: word and letter data ============ */
 
-// The 26 letters. sound = how the letter usually sounds, written in Hebrew (with niqqud);
-// quiz = the answer the letter-sounds game shows for the letter: its name for A-K, Q, T, U, V, Y (quizName: true) and its
-// sound for the others (chosen by the teacher);
-// group = letters that sound the same to a Hebrew speaker share a group (C/K both "ק", A/U both "אַ"),
+// The 26 letters. sound = how the letter sounds, written in Hebrew (with niqqud), as the teacher listed it; every screen
+// and game shows this one value. For A-K, Q, T, U, V, Y it is the letter's name (soundIsName: true); for the others it is
+// the sound the letter makes in a word.
+// group = letters that sound the same in a word to a Hebrew speaker share a group (C and K, A and U),
 // and a question never offers two letters of the same group, so its answer is always unique.
 // name = the letter's name in Hebrew letters; nameSay = what the English voice reads to say the name (a lone capital letter is
 // read as its name; spelled forms like "bee" where that sounded right). EN_SPEECH_TUNING adjusts single texts where needed.
 // word / emoji / he = an example word that starts with the letter (X: the word ends with it, pos 'end').
 const EN_LETTERS = [
-  { u: 'A', l: 'a', sound: 'אַ', quiz: 'אֵיי', quizName: true, group: 'a', name: 'אֵיי', nameSay: 'A', word: 'apple', emoji: '🍎', he: 'תפוח', vowel: true },
-  { u: 'B', l: 'b', sound: 'בּ', quiz: 'בִּי', quizName: true, group: 'b', name: 'בִּי', nameSay: 'bee', word: 'ball', emoji: '⚽', he: 'כדור' },
-  { u: 'C', l: 'c', sound: 'ק', quiz: 'סִי', quizName: true, group: 'k', name: 'סִי', nameSay: 'see', word: 'cat', emoji: '🐱', he: 'חתול' },
-  { u: 'D', l: 'd', sound: 'ד', quiz: 'דִּי', quizName: true, group: 'd', name: 'דִּי', nameSay: 'dee', word: 'dog', emoji: '🐶', he: 'כלב' },
-  { u: 'E', l: 'e', sound: 'אֶ', quiz: 'אִי', quizName: true, group: 'e', name: 'אִי', nameSay: 'E', word: 'egg', emoji: '🥚', he: 'ביצה', vowel: true },
-  { u: 'F', l: 'f', sound: 'פ', quiz: 'אֵף', quizName: true, group: 'f', name: 'אֵף', nameSay: 'ef', word: 'fish', emoji: '🐟', he: 'דג' },
-  { u: 'G', l: 'g', sound: 'ג', quiz: "גִ'י", quizName: true, group: 'g', name: "גִ'י", nameSay: 'gee', word: 'goat', emoji: '🐐', he: 'עז' },
-  { u: 'H', l: 'h', sound: 'ה', quiz: "אֵייץ'", quizName: true, group: 'h', name: "אֵייץ'", nameSay: 'aitch', word: 'hat', emoji: '🎩', he: 'כובע' },
-  { u: 'I', l: 'i', sound: 'אִ', quiz: 'אַיי', quizName: true, group: 'i', name: 'אַיי', nameSay: 'eye', word: 'insect', emoji: '🐞', he: 'חרק', vowel: true },
-  { u: 'J', l: 'j', sound: "ג'", quiz: "גֵ'יי", quizName: true, group: 'j', name: "גֵ'יי", nameSay: 'jay', word: 'juice', emoji: '🧃', he: 'מיץ' },
-  { u: 'K', l: 'k', sound: 'ק', quiz: 'קֵיי', quizName: true, group: 'k', name: 'קֵיי', nameSay: 'kay', word: 'kite', emoji: '🪁', he: 'עפיפון' },
-  { u: 'L', l: 'l', sound: 'ל', quiz: 'ל', group: 'l', name: 'אֶל', nameSay: 'el', word: 'lion', emoji: '🦁', he: 'אריה' },
-  { u: 'M', l: 'm', sound: 'מ', quiz: 'מ', group: 'm', name: 'אֶם', nameSay: 'em', word: 'moon', emoji: '🌙', he: 'ירח' },
-  { u: 'N', l: 'n', sound: 'נ', quiz: 'נ', group: 'n', name: 'אֶן', nameSay: 'en', word: 'nose', emoji: '👃', he: 'אף' },
-  { u: 'O', l: 'o', sound: 'אוֹ', quiz: 'אוֹ', group: 'o', name: 'אוֹ', nameSay: 'oh', word: 'octopus', emoji: '🐙', he: 'תמנון', vowel: true },
-  { u: 'P', l: 'p', sound: 'פּ', quiz: 'פּ', group: 'p', name: 'פִּי', nameSay: 'pee', word: 'pig', emoji: '🐷', he: 'חזיר' },
-  { u: 'Q', l: 'q', sound: 'קְוּ', quiz: 'קְיוּ', quizName: true, group: 'q', name: 'קְיוּ', nameSay: 'cue', word: 'queen', emoji: '👑', he: 'מלכה' },
-  { u: 'R', l: 'r', sound: 'ר', quiz: 'ר', group: 'r', name: 'אָר', nameSay: 'are', word: 'rabbit', emoji: '🐰', he: 'ארנב' },
-  { u: 'S', l: 's', sound: 'ס', quiz: 'ס', group: 's', name: 'אֶס', nameSay: 'ess', word: 'sun', emoji: '☀️', he: 'שמש' },
-  { u: 'T', l: 't', sound: 'ט', quiz: 'טִי', quizName: true, group: 't', name: 'טִי', nameSay: 'tee', word: 'tiger', emoji: '🐯', he: 'נמר' },
-  { u: 'U', l: 'u', sound: 'אַ', quiz: 'יוּ', quizName: true, group: 'a', name: 'יוּ', nameSay: 'you', word: 'umbrella', emoji: '☂️', he: 'מטרייה', vowel: true },
-  { u: 'V', l: 'v', sound: 'ו', quiz: 'וִי', quizName: true, group: 'v', name: 'וִי', nameSay: 'vee', word: 'volcano', emoji: '🌋', he: 'הר געש' },
-  { u: 'W', l: 'w', sound: 'וּ', quiz: 'וּ', group: 'w', name: 'דַּאבֶּל יוּ', nameSay: 'double you', word: 'watermelon', emoji: '🍉', he: 'אבטיח' },
-  { u: 'X', l: 'x', sound: 'קְס', quiz: 'קְס', group: 'x', name: 'אֶקְס', nameSay: 'ex', word: 'fox', emoji: '🦊', he: 'שועל', pos: 'end' },
-  { u: 'Y', l: 'y', sound: 'י', quiz: 'וַואי', quizName: true, group: 'y', name: 'וַואי', nameSay: 'why', word: 'yo-yo', emoji: '🪀', he: 'יו-יו' },
-  { u: 'Z', l: 'z', sound: 'ז', quiz: 'ז', group: 'z', name: 'זִי', nameSay: 'zee', word: 'zebra', emoji: '🦓', he: 'זברה' }
+  { u: 'A', l: 'a', sound: 'אֵיי', soundIsName: true, group: 'a', name: 'אֵיי', nameSay: 'A', word: 'apple', emoji: '🍎', he: 'תפוח', vowel: true },
+  { u: 'B', l: 'b', sound: 'בִּי', soundIsName: true, group: 'b', name: 'בִּי', nameSay: 'bee', word: 'ball', emoji: '⚽', he: 'כדור' },
+  { u: 'C', l: 'c', sound: 'סִי', soundIsName: true, group: 'k', name: 'סִי', nameSay: 'see', word: 'cat', emoji: '🐱', he: 'חתול' },
+  { u: 'D', l: 'd', sound: 'דִּי', soundIsName: true, group: 'd', name: 'דִּי', nameSay: 'dee', word: 'dog', emoji: '🐶', he: 'כלב' },
+  { u: 'E', l: 'e', sound: 'אִי', soundIsName: true, group: 'e', name: 'אִי', nameSay: 'E', word: 'egg', emoji: '🥚', he: 'ביצה', vowel: true },
+  { u: 'F', l: 'f', sound: 'אֵף', soundIsName: true, group: 'f', name: 'אֵף', nameSay: 'ef', word: 'fish', emoji: '🐟', he: 'דג' },
+  { u: 'G', l: 'g', sound: "גִ'י", soundIsName: true, group: 'g', name: "גִ'י", nameSay: 'gee', word: 'goat', emoji: '🐐', he: 'עז' },
+  { u: 'H', l: 'h', sound: "אֵייץ'", soundIsName: true, group: 'h', name: "אֵייץ'", nameSay: 'aitch', word: 'hat', emoji: '🎩', he: 'כובע' },
+  { u: 'I', l: 'i', sound: 'אַיי', soundIsName: true, group: 'i', name: 'אַיי', nameSay: 'eye', word: 'insect', emoji: '🐞', he: 'חרק', vowel: true },
+  { u: 'J', l: 'j', sound: "גֵ'יי", soundIsName: true, group: 'j', name: "גֵ'יי", nameSay: 'jay', word: 'juice', emoji: '🧃', he: 'מיץ' },
+  { u: 'K', l: 'k', sound: 'קֵיי', soundIsName: true, group: 'k', name: 'קֵיי', nameSay: 'kay', word: 'kite', emoji: '🪁', he: 'עפיפון' },
+  { u: 'L', l: 'l', sound: 'ל', group: 'l', name: 'אֶל', nameSay: 'el', word: 'lion', emoji: '🦁', he: 'אריה' },
+  { u: 'M', l: 'm', sound: 'מ', group: 'm', name: 'אֶם', nameSay: 'em', word: 'moon', emoji: '🌙', he: 'ירח' },
+  { u: 'N', l: 'n', sound: 'נ', group: 'n', name: 'אֶן', nameSay: 'en', word: 'nose', emoji: '👃', he: 'אף' },
+  { u: 'O', l: 'o', sound: 'אוֹ', group: 'o', name: 'אוֹ', nameSay: 'oh', word: 'octopus', emoji: '🐙', he: 'תמנון', vowel: true },
+  { u: 'P', l: 'p', sound: 'פּ', group: 'p', name: 'פִּי', nameSay: 'pee', word: 'pig', emoji: '🐷', he: 'חזיר' },
+  { u: 'Q', l: 'q', sound: 'קְיוּ', soundIsName: true, group: 'q', name: 'קְיוּ', nameSay: 'cue', word: 'queen', emoji: '👑', he: 'מלכה' },
+  { u: 'R', l: 'r', sound: 'ר', group: 'r', name: 'אָר', nameSay: 'are', word: 'rabbit', emoji: '🐰', he: 'ארנב' },
+  { u: 'S', l: 's', sound: 'ס', group: 's', name: 'אֶס', nameSay: 'ess', word: 'sun', emoji: '☀️', he: 'שמש' },
+  { u: 'T', l: 't', sound: 'טִי', soundIsName: true, group: 't', name: 'טִי', nameSay: 'tee', word: 'tiger', emoji: '🐯', he: 'נמר' },
+  { u: 'U', l: 'u', sound: 'יוּ', soundIsName: true, group: 'a', name: 'יוּ', nameSay: 'you', word: 'umbrella', emoji: '☂️', he: 'מטרייה', vowel: true },
+  { u: 'V', l: 'v', sound: 'וִי', soundIsName: true, group: 'v', name: 'וִי', nameSay: 'vee', word: 'volcano', emoji: '🌋', he: 'הר געש' },
+  { u: 'W', l: 'w', sound: 'וּ', group: 'w', name: 'דַּאבֶּל יוּ', nameSay: 'double you', word: 'watermelon', emoji: '🍉', he: 'אבטיח' },
+  { u: 'X', l: 'x', sound: 'קְס', group: 'x', name: 'אֶקְס', nameSay: 'ex', word: 'fox', emoji: '🦊', he: 'שועל', pos: 'end' },
+  { u: 'Y', l: 'y', sound: 'וַואי', soundIsName: true, group: 'y', name: 'וַואי', nameSay: 'why', word: 'yo-yo', emoji: '🪀', he: 'יו-יו' },
+  { u: 'Z', l: 'z', sound: 'ז', group: 'z', name: 'זִי', nameSay: 'zee', word: 'zebra', emoji: '🦓', he: 'זברה' }
 ];
 
 // per-text speech tuning, chosen by listening: "A" came out clipped at the normal speed; "gee" (G) and "jay" (J) sound

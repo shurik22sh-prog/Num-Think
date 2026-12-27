@@ -90,10 +90,8 @@ registerEnGame({
 /* ---- memory game: match each word with its picture (one or many) ---- */
 // a board holds a few nouns, each in BOTH forms (cat + cats), so the child has to look at the ending.
 // tiers: 1 two nouns (8 cards), 2 three nouns, 3 four nouns, 4 adds +es words, 5 adds -ies / vowel+y, 6 adds -ves and special words.
-// one finished board = one step; two boards in a row with few mistakes = next level
 const EN_MEMORY_TYPES = { 1: ['s'], 2: ['s'], 3: ['s'], 4: ['s', 'es'], 5: ['s', 'es', 'ies', 'ys'], 6: ['s', 'es', 'ies', 'ys', 'ves', 'irr'] };
 const EN_MEMORY_NOUNS = { 1: 2, 2: 3, 3: 4, 4: 4, 5: 4, 6: 4 };
-const EN_MEMORY_BOARDS_TO_LEVEL = 2;
 
 function enMemoryBoard(tier){
   const types = EN_MEMORY_TYPES[tier];
@@ -113,60 +111,12 @@ function enMemoryBoard(tier){
 registerEnGame({
   key: 'memory', group: 'plural', kind: 'custom', icon: '🃏', title: 'זיכרון יחיד ורבים', subtitle: 'התאימו מילה לתמונה', maxTier: 6,
   build(section, game){
-    section.innerHTML = enTopbar(game, '🔄 לוח חדש') + enLevelChrome(game) +
-      '<details class="en-rule"><summary>💡 איך משחקים?</summary><div>הופכים שני קלפים. אם המילה מתאימה לתמונה — הם נשארים פתוחים. ' +
-        'שימו לב: ' + enText('cat') + ' זה חתול אחד 🐱, ו-' + enText('cats') + ' זה כמה חתולים 🐱🐱🐱.</div></details>' +
-      '<div class="en-memory-status" id="en-memory-status"></div>' +
-      '<div class="en-memory-grid" id="en-memory-grid"></div>' +
-      '<button class="btn iq-next-btn hidden" id="en-memory-next">לוח חדש ⬅️</button>';
-    section.querySelector('#en-memory-next').addEventListener('click', () => game.init(game));
+    enMemoryBuild(section, game, 'הופכים שני קלפים. אם המילה מתאימה לתמונה — הם נשארים פתוחים. ' +
+      'שימו לב: ' + enText('cat') + ' זה חתול אחד 🐱, ו-' + enText('cats') + ' זה כמה חתולים 🐱🐱🐱.');
   },
   init(game){
-    const prog = enLoadProgress(game.key);
-    enUpdateLevel(game, prog, EN_MEMORY_BOARDS_TO_LEVEL);
-    const board = enMemoryBoard(prog.tier);
-    const grid = document.getElementById('en-memory-grid');
-    const status = document.getElementById('en-memory-status');
-    const nextBtn = document.getElementById('en-memory-next');
-    nextBtn.classList.add('hidden');
-    grid.innerHTML = '';
-        let open = [], matched = 0, misses = 0, busy = false;
-    const pairs = board.cards.length / 2;
-    const showStatus = () => { status.textContent = 'זוגות: ' + matched + ' / ' + pairs + ' · טעויות: ' + misses; };
-    showStatus();
-    board.cards.forEach(card => {
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.className = 'en-mem-card';
-      const face = card.side === 'word' ? enText(card.word, 'en-mem-word') : enPic(card.noun.e, card.many ? 3 : 1, 'en-mem-pic');
-      el.innerHTML = '<span class="en-mem-back">?</span><span class="en-mem-face">' + face + '</span>';
-      el.addEventListener('click', () => {
-        if (busy || el.classList.contains('open')) return;
-        el.classList.add('open');
-        open.push({ el, card });
-        if (open.length < 2) return;
-        const [a, b] = open;
-        open = [];
-        if (a.card.pair === b.card.pair && a.card.side !== b.card.side){
-          a.el.classList.add('matched'); b.el.classList.add('matched');
-          matched++;
-          SoundFX.playCorrect();
-          showStatus();
-          if (matched === pairs){
-            const good = misses <= pairs;
-            if (good){ enRecordResult(game, true, EN_MEMORY_BOARDS_TO_LEVEL); launchConfetti(60); }
-            else { enRecordResult(game, false, EN_MEMORY_BOARDS_TO_LEVEL); showToast('💪 סיימתם! בלוח הבא נסו עם פחות טעויות', ['blue', 'blue-dark']); }
-            nextBtn.classList.remove('hidden');
-          }
-        } else {
-          misses++;
-          busy = true;
-          SoundFX.playTryAgain();
-          showStatus();
-          setTimeout(() => { a.el.classList.remove('open'); b.el.classList.remove('open'); busy = false; }, 1100);
-        }
-      });
-      grid.appendChild(el);
-    });
+    enMemoryRun(game, enMemoryBoard(enLoadProgress(game.key).tier).cards.map(c => Object.assign({}, c, {
+      face: c.side === 'word' ? enText(c.word, 'en-mem-word') : enPic(c.noun.e, c.many ? 3 : 1, 'en-mem-pic')
+    })));
   }
 });

@@ -60,6 +60,31 @@ function enPickDistinct(pool, n, group, takenGroups){
   return out;
 }
 
+/* ---- dealing without quick repeats ---- */
+// Like a deck of cards: every item of the pool has its turn before any comes back, and none comes back within EN_REPEAT_GAP
+// turns (a smaller pool: all the others come first). What was dealt is remembered (per `key`) also after leaving the page.
+const EN_REPEAT_GAP = 10;
+const EN_DEALT = (function(){
+  try { return JSON.parse(localStorage.getItem('en_dealt_v1') || '{}') || {}; }
+  catch (e){ return {}; }
+})();
+function enDeal(key, pool, id){
+  const h = EN_DEALT[key] || (EN_DEALT[key] = { used: [], recent: [] });
+  const gap = Math.min(EN_REPEAT_GAP, pool.length - 1);
+  const rested = x => gap <= 0 || !h.recent.slice(-gap).includes(id(x));
+  let ready = pool.filter(x => !h.used.includes(id(x)) && rested(x));
+  if (!ready.length){                                              // the whole pool had its turn: a new round
+    h.used = h.used.filter(k => !pool.some(x => id(x) === k));
+    ready = pool.filter(rested);
+  }
+  const item = pickOne(ready.length ? ready : pool);
+  h.used.push(id(item));
+  h.recent = h.recent.concat(id(item)).slice(-EN_REPEAT_GAP);
+  try { localStorage.setItem('en_dealt_v1', JSON.stringify(EN_DEALT)); }
+  catch (e){ /* storage disabled: remembered until the page is closed */ }
+  return item;
+}
+
 /* ---- speech (the browser's own English voice) ---- */
 const EnSpeech = (function(){
   const synth = window.speechSynthesis || null;
@@ -205,6 +230,64 @@ function enAsk(game){
       }
     });
     optionsEl.appendChild(btn);
+  });
+}
+
+/* ---- memory board (shared by the memory games) ---- */
+const EN_MEMORY_BOARDS_TO_LEVEL = 2;                  // one finished board = one step; two boards in a row with few mistakes = next level
+
+// howTo = the text of the "how to play" box
+function enMemoryBuild(section, game, howTo){
+  section.innerHTML = enTopbar(game, '🔄 לוח חדש') + enLevelChrome(game) +
+    '<details class="en-rule"><summary>💡 איך משחקים?</summary><div>' + howTo + '</div></details>' +
+    '<div class="en-memory-status" id="en-' + game.key + '-status"></div>' +
+    '<div class="en-memory-grid" id="en-' + game.key + '-grid"></div>' +
+    '<button class="btn iq-next-btn hidden" id="en-' + game.key + '-next">לוח חדש ⬅️</button>';
+  section.querySelector('#en-' + game.key + '-next').addEventListener('click', () => game.init(game));
+}
+
+// cards: { pair, side, face (html) }, already shuffled; two cards match when they share a pair and are of different sides
+function enMemoryRun(game, cards){
+  const id = s => document.getElementById('en-' + game.key + '-' + s);
+  enUpdateLevel(game, enLoadProgress(game.key), EN_MEMORY_BOARDS_TO_LEVEL);
+  const grid = id('grid'), status = id('status'), nextBtn = id('next');
+  nextBtn.classList.add('hidden');
+  grid.innerHTML = '';
+  let open = [], matched = 0, misses = 0, busy = false;
+  const pairs = cards.length / 2;
+  const showStatus = () => { status.textContent = 'זוגות: ' + matched + ' / ' + pairs + ' · טעויות: ' + misses; };
+  showStatus();
+  cards.forEach(card => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'en-mem-card';
+    el.innerHTML = '<span class="en-mem-back">?</span><span class="en-mem-face">' + card.face + '</span>';
+    el.addEventListener('click', () => {
+      if (busy || el.classList.contains('open')) return;
+      el.classList.add('open');
+      open.push({ el, card });
+      if (open.length < 2) return;
+      const [a, b] = open;
+      open = [];
+      if (a.card.pair === b.card.pair && a.card.side !== b.card.side){
+        a.el.classList.add('matched'); b.el.classList.add('matched');
+        matched++;
+        SoundFX.playCorrect();
+        showStatus();
+        if (matched === pairs){
+          if (misses <= pairs){ enRecordResult(game, true, EN_MEMORY_BOARDS_TO_LEVEL); launchConfetti(60); }
+          else { enRecordResult(game, false, EN_MEMORY_BOARDS_TO_LEVEL); showToast('💪 סיימתם! בלוח הבא נסו עם פחות טעויות', ['blue', 'blue-dark']); }
+          nextBtn.classList.remove('hidden');
+        }
+      } else {
+        misses++;
+        busy = true;
+        SoundFX.playTryAgain();
+        showStatus();
+        setTimeout(() => { a.el.classList.remove('open'); b.el.classList.remove('open'); busy = false; }, 1100);
+      }
+    });
+    grid.appendChild(el);
   });
 }
 

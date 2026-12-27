@@ -25,9 +25,9 @@ function run(){
   const letters = p.evalIn('EN_LETTERS');
   const nouns = p.evalIn('EN_NOUNS');
 
-  test('EN-1 registry: seven games in three groups (letters 4, plural 2, a/an 1); quiz games have a level count and a question maker', () => {
+  test('EN-1 registry: eight games in three groups (letters 5, plural 2, a/an 1); quiz games have a level count and a question maker', () => {
     const by = g => games.filter(x => x.group === g).map(x => x.key).join(',');
-    const ok = by('letters') === 'abc,case,sounds,first' && by('plural') === 'plural,memory' && by('articles') === 'articles' &&
+    const ok = by('letters') === 'abc,case,casememory,sounds,first' && by('plural') === 'plural,memory' && by('articles') === 'articles' &&
       quiz.every(g => g.maxTier >= 5 && typeof g.makeQuestion === 'function');
     return { pass: ok, info: 'letters=' + by('letters') + ' | plural=' + by('plural') + ' | articles=' + by('articles') };
   });
@@ -193,31 +193,71 @@ function run(){
         if (!L){ bad.push(key + ' t' + t + ' no letter'); continue; }
         if (!q.hear || q.hear.join('|') !== L.nameSay) bad.push(key + ' t' + t + ' hear ' + q.hear);
         const right = q.options.find(o => o.correct).key;
-        if (![L.l, L.u, L.quiz].includes(right)) bad.push(key + ' t' + t + ' right answer ' + right + ' is not ' + L.u);
+        if (![L.l, L.u, L.sound].includes(right)) bad.push(key + ' t' + t + ' right answer ' + right + ' is not ' + L.u);
       }
     }
     games.filter(g => !['case', 'sounds'].includes(g.key)).forEach(g => { if (g.sideSpeak) bad.push(g.key + ' should not have the side button'); });
     return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.slice(0, 5).join(' ; ') : 'ok' };
   });
 
-  test('EN-12 letter-sounds answers (set by the teacher): names for A-K, Q, T, U, V, Y as listed, the sound for the other letters; all 26 different; the game shows exactly these texts and 🔊 says the name for a name answer', () => {
+  test('EN-12 how each letter sounds (set by the teacher, the same on every screen): names for A-K, Q, T, U, V, Y as listed, the sound for the other letters; all 26 different; the sounds game shows exactly these texts and 🔊 says the name for a name answer; the first-letter and capital/small explanations and the letter board show the same value', () => {
     const bad = [];
     const expected = { A: 'אֵיי', B: 'בִּי', C: 'סִי', D: 'דִּי', E: 'אִי', F: 'אֵף', G: "גִ'י", H: "אֵייץ'", I: 'אַיי', J: "גֵ'יי", K: 'קֵיי', Q: 'קְיוּ', T: 'טִי', U: 'יוּ', V: 'וִי', Y: 'וַואי' };
     letters.forEach(L => {
-      const want = expected[L.u] || L.sound;
-      if (L.quiz !== want) bad.push(L.u + ': ' + L.quiz + ' (expected ' + want + ')');
+      if (expected[L.u] && L.sound !== expected[L.u]) bad.push(L.u + ': ' + L.sound + ' (expected ' + expected[L.u] + ')');
+      if ('quiz' in L) bad.push(L.u + ' has a second sound value');
       if (expected[L.u] && L.name !== expected[L.u]) bad.push(L.u + ' name on the card ' + L.name + ' (expected ' + expected[L.u] + ')');
-      if (!!L.quizName !== !!expected[L.u]) bad.push(L.u + ' quizName flag');
+      if (!!L.soundIsName !== !!expected[L.u]) bad.push(L.u + ' soundIsName flag');
     });
-    if (new Set(letters.map(L => L.quiz)).size !== 26) bad.push('two letters share an answer');
+    if (new Set(letters.map(L => L.sound)).size !== 26) bad.push('two letters share an answer');
     const g = quiz.find(x => x.key === 'sounds');
     for (let t = 1; t <= g.maxTier; t++) for (let i = 0; i < N; i++){
       const q = g.makeQuestion(t), L = letters.find(x => x.l === q.letter);
       const shown = (q.options[0].html + q.prompt).match(/he-[a-z-]*sound[^>]*>([^<]+)</);
-      if (shown && !letters.some(M => M.quiz === shown[1])) bad.push('t' + t + ' shows ' + shown[1]);
+      if (shown && !letters.some(M => M.sound === shown[1])) bad.push('t' + t + ' shows ' + shown[1]);
       if (q.say !== (expected[L.u] ? L.nameSay : L.word)) bad.push('t' + t + ' ' + L.u + ' says ' + q.say);
     }
+    // the explanations of the other letter games show the same value
+    for (const key of ['case', 'first']){
+      const other = quiz.find(x => x.key === key);
+      for (let t = 1; t <= other.maxTier; t++) for (let i = 0; i < N; i++){
+        const q = other.makeQuestion(t), shown = q.explain.match(/he-say[^>]*>([^<]+)</), right = q.options.find(o => o.correct).key.toLowerCase();
+        const L = letters.find(x => x.l === right);
+        if (!shown || shown[1] !== L.sound.replace(/'/g, "'")) bad.push(key + ' t' + t + ' ' + L.u + ' explains ' + (shown && shown[1]));
+      }
+    }
+    const board = p.evalIn("EN_GAMES.find(g => g.key === 'abc').show.toString()");
+    if (!board.includes('heSay(L.sound)')) bad.push('the letter board does not show the sound');
     return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.slice(0, 5).join(' ; ') : 'ok' };
+  });
+
+  test('EN-13 capital/small letter: a letter does not come back within 10 questions (on level 1, with 10 letters: not before all the others), and on the full alphabet every letter has its turn about equally often', () => {
+    const q = H.loadProject(); q.seed(13); const bad = [], counts = {};
+    const g = q.evalIn('EN_GAMES').find(x => x.key === 'case');
+    const history = [];
+    const ask = (tier, n) => { for (let i = 0; i < n; i++) history.push(g.makeQuestion(tier).letter); };
+    ask(1, 60);                                                            // level 1, then up through the levels: one memory for all of them
+    for (let t = 2; t <= g.maxTier; t++) ask(t, 260);
+    history.forEach((l, i) => { const prev = history.lastIndexOf(l, i - 1); const gap = i - prev; const min = i < 60 ? 10 : 11; if (i > 0 && prev >= 0 && gap < min) bad.push('"' + l + '" returns after ' + gap + ' questions (question ' + i + ')'); });
+    history.slice(60).forEach(l => { counts[l] = (counts[l] || 0) + 1; });
+    const values = Object.values(counts);
+    if (values.length !== 26) bad.push('only ' + values.length + ' letters were asked');
+    if (Math.max(...values) - Math.min(...values) > 3) bad.push('uneven: ' + Math.min(...values) + '..' + Math.max(...values));
+    return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.slice(0, 4).join(' ; ') : history.length + ' questions, each letter ' + Math.min(...values) + '-' + Math.max(...values) + ' times' };
+  });
+
+  test('EN-14 letter memory boards on every level: each letter once, as one capital and one small card; 4/4/6/8/6/8 pairs; level 1 only look-the-same letters; levels 5-6 hold a family of look-alikes', () => {
+    const q = H.loadProject(); q.seed(14); const bad = [];
+    const want = { 1: 4, 2: 4, 3: 6, 4: 8, 5: 6, 6: 8 };
+    for (let t = 1; t <= 6; t++) for (let i = 0; i < 100; i++){
+      const b = q.ctx.enCaseMemoryBoard(t), ids = b.letters.map(L => L.l);
+      if (ids.length !== want[t] || new Set(ids).size !== want[t] || b.cards.length !== 2 * want[t]) bad.push('t' + t + ' has ' + ids.join(''));
+      ids.forEach(l => { const mine = b.cards.filter(c => c.pair === l); if (mine.map(c => c.side).sort().join() !== 'lower,upper') bad.push('t' + t + ' pair ' + l);
+        mine.forEach(c => { const shown = c.face.replace(/<[^>]*>/g, ''); if (shown !== (c.side === 'upper' ? l.toUpperCase() : l)) bad.push('t' + t + ' card shows ' + shown); }); });
+      if (t === 1 && ids.some(l => !'cosuvwxzkp'.includes(l))) bad.push('t1 ' + ids.join(''));
+      if (t >= 5 && !['bdpq', 'mnwu', 'ijlt'].some(f => f.split('').every(l => ids.includes(l)))) bad.push('t' + t + ' no look-alikes ' + ids.join(''));
+    }
+    return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.slice(0, 4).join(' ; ') : '600 boards ok' };
   });
 
   return out;

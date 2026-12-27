@@ -3,7 +3,9 @@
 /* ============ English: letter games ============ */
 
 function enLetterPair(L, cls){ return enText(L.u + ' ' + L.l, 'en-letter-pair' + (cls ? ' ' + cls : '')); }
+// a letter whose sound is its name is shown alone; the others come with the example word, where that sound is heard
 function enSoundLine(L){
+  if (L.soundIsName) return heSay(L.sound, 'he-sound-inline');
   return heSay(L.sound, 'he-sound-inline') + ' כמו ' + (L.pos === 'end' ? 'בסוף ' : 'ב') + '-' + enText(L.word) + ' ' + L.emoji;
 }
 
@@ -69,7 +71,7 @@ registerEnGame({
 const EN_SAME_SHAPE = 'cosuvwxzkp';
 function enCaseQuestion(tier){
   const pool = tier === 1 ? EN_LETTERS.filter(L => EN_SAME_SHAPE.includes(L.l)) : EN_LETTERS;
-  const L = pickOne(pool);
+  const L = enDeal('case', pool, x => x.l);          // no letter comes back soon
   const toSmall = tier <= 3 ? true : tier === 4 ? false : Math.random() < 0.5;
   const nOpts = tier <= 2 ? 3 : tier <= 5 ? 4 : 5;
   const answerCh = toSmall ? L.l : L.u;
@@ -86,7 +88,7 @@ function enCaseQuestion(tier){
       enText(toSmall ? L.u : L.l, 'en-huge'),
     options: [{ html: enText(answerCh, 'en-opt-letter'), correct: true, key: answerCh }]
       .concat(distract.map(c => ({ html: enText(c, 'en-opt-letter'), correct: false, key: c }))),
-    explain: 'נכון! ' + enLetterPair(L) + ' — זו אותה אות. ' + enSoundLine(L),
+    explain: 'נכון! ' + enLetterPair(L) + ' — זו אותה אות. היא נשמעת ' + enSoundLine(L),
     say: L.nameSay, letter: L.l, hear: [L.nameSay],
     optionsClass: 'en-options-letters'
   };
@@ -98,13 +100,39 @@ registerEnGame({
   makeQuestion: enCaseQuestion
 });
 
+/* ---- memory: match each capital letter with its small letter ---- */
+// tiers: 1 four letters that look the same in both sizes, 2 four of any letters, 3 six, 4 eight,
+// 5 six with a family of look-alikes (b d p q ...), 6 eight with a family
+const EN_CASE_MEMORY_PAIRS = { 1: 4, 2: 4, 3: 6, 4: 8, 5: 6, 6: 8 };
+const EN_CASE_FAMILIES = ['bdpq', 'mnwu', 'ijlt'];
+
+function enCaseMemoryBoard(tier){
+  const pool = tier === 1 ? EN_LETTERS.filter(L => EN_SAME_SHAPE.includes(L.l)) : EN_LETTERS;
+  const letters = tier >= 5 ? pickOne(EN_CASE_FAMILIES).split('').map(enLetter) : [];
+  while (letters.length < EN_CASE_MEMORY_PAIRS[tier]) letters.push(enDeal('case-memory', pool.filter(L => !letters.includes(L)), x => x.l));
+  const cards = [];
+  letters.forEach(L => {
+    cards.push({ pair: L.l, side: 'upper', face: enText(L.u, 'en-mem-letter en-mem-upper') });
+    cards.push({ pair: L.l, side: 'lower', face: enText(L.l, 'en-mem-letter en-mem-lower') });
+  });
+  return { letters, cards: shuffle(cards) };
+}
+
+registerEnGame({
+  key: 'casememory', group: 'letters', kind: 'custom', icon: '🧠', title: 'זיכרון אותיות', subtitle: 'אות גדולה ואות קטנה', maxTier: 6,
+  build(section, game){
+    enMemoryBuild(section, game, 'הופכים שני קלפים. אם זו אותה אות — אחת <b>גדולה</b> (' + enText('A') + ') ואחת <b>קטנה</b> (' + enText('a') + ') — הם נשארים פתוחים.');
+  },
+  init(game){ enMemoryRun(game, enCaseMemoryBoard(enLoadProgress(game.key).tier).cards); }
+});
+
 /* ---- 3. letter sounds ---- */
 // tiers: 1 letter -> sound, consonants only, 3 options; 2 all letters, 4 options; 3 sound (+ example word) -> capital letter;
 // 4 sound only -> small letter; 5 both directions with sounds that are easy to mix up
-// the game's answer for a letter is L.quiz (its name for some letters, its sound for the others); every letter's quiz text is
+// the game's answer for a letter is L.sound (its name for some letters, its sound for the others); every letter's text is
 // different, so any set of letters gives a question with one right answer. 🔊 says the name when the answer is the name,
 // and the example word when the answer is the sound.
-function enQuizSay(L){ return L.quizName ? L.nameSay : L.word; }
+function enQuizSay(L){ return L.soundIsName ? L.nameSay : L.word; }
 function enSoundQuestion(tier){
   const pool = tier === 1 ? EN_LETTERS.filter(L => !L.vowel) : EN_LETTERS;
   const L = pickOne(pool);
@@ -114,15 +142,15 @@ function enSoundQuestion(tier){
   let distract = [];
   if (tier >= 5){
     const near = (EN_SOUND_NEIGHBOURS[L.group] || '').split('');
-    distract = enPickDistinct(candidates.filter(x => near.includes(x.group)), nOpts - 1, x => x.quiz);
+    distract = enPickDistinct(candidates.filter(x => near.includes(x.group)), nOpts - 1, x => x.sound);
   }
-  distract = distract.concat(enPickDistinct(candidates, nOpts - 1 - distract.length, x => x.quiz, distract.map(x => x.quiz).concat([L.quiz])));
+  distract = distract.concat(enPickDistinct(candidates, nOpts - 1 - distract.length, x => x.sound, distract.map(x => x.sound).concat([L.sound])));
   const small = tier === 4 || (tier >= 5 && Math.random() < 0.5);
-  const letterOpt = x => ({ html: enText(small ? x.l : x.u, 'en-opt-letter'), correct: x === L, key: x.l, group: x.quiz });
-  const soundOpt = x => ({ html: heSay(x.quiz, 'he-opt-sound'), correct: x === L, key: x.quiz, group: x.quiz });
+  const letterOpt = x => ({ html: enText(small ? x.l : x.u, 'en-opt-letter'), correct: x === L, key: x.l, group: x.sound });
+  const soundOpt = x => ({ html: heSay(x.sound, 'he-opt-sound'), correct: x === L, key: x.sound, group: x.sound });
   const sayIt = enQuizSay(L);
   const explain = 'האות ' + enLetterPair(L) + ' נשמעת ' +
-    (L.quizName ? heSay(L.quiz, 'he-sound-inline') : enSoundLine(L)) + ' ' + enSpeakBtn(sayIt);
+    enSoundLine(L) + ' ' + enSpeakBtn(sayIt);
   if (toSound){
     return {
       id: 'snd-' + L.l + '-ls',
@@ -135,7 +163,7 @@ function enSoundQuestion(tier){
   return {
     id: 'snd-' + L.l + '-sl',
     prompt: '<div class="en-ask">איזו אות נשמעת כך?</div>' +
-      '<div class="en-sound-prompt">' + heSay(L.quiz, 'he-sound-huge') + enSpeakBtn(sayIt) + '</div>' + hint,
+      '<div class="en-sound-prompt">' + heSay(L.sound, 'he-sound-huge') + enSpeakBtn(sayIt) + '</div>' + hint,
     options: [L].concat(distract).map(letterOpt),
     explain, say: sayIt, letter: L.l, hear: [L.nameSay], optionsClass: 'en-options-letters'
   };
