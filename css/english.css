@@ -7,6 +7,7 @@
   font-family:'Andika','Fredoka','Segoe UI',sans-serif;
   font-weight:700;
   white-space:nowrap;                                   /* a short English phrase never breaks across lines inside Hebrew text */
+  font-variant-ligatures:none;                          /* every letter drawn on its own: no joined "fi" / "fl", so one letter can be marked */
 }
 .en.en-art-phrase{ white-space:normal; }                 /* the big a/an phrase may wrap on a narrow phone */
 .he-say{
