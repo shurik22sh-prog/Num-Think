@@ -90,8 +90,8 @@
 /* ---- the explorer ---- */
 .nl-facts{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; width:100%; max-width:900px; }
 .nl-fact{ background:#fff; border:2px solid #D7DCF5; border-radius:var(--radius-md); padding:8px; text-align:center; }
-.nl-fact-label{ font-size:13px; font-weight:600; opacity:0.65; }
-.nl-fact-value{ font-size:22px; font-weight:700; color:var(--nl-green); }
+.nl-fact-label{ font-size:13px; font-weight:400; opacity:0.65; }
+.nl-fact-value{ font-size:22px; font-weight:500; color:var(--nl-green); }
 
 @media (max-width:600px){
   #app:has(.nl-screen:not(.hidden)) header.app-header{ display:none; }
