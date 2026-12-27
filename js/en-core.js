@@ -7,7 +7,9 @@
 //
 // A quiz game registers { key, group, icon, title, subtitle, maxTier, rule(tier), makeQuestion(tier) }.
 // makeQuestion returns pure data, so the questions can be checked in the test harness without a DOM:
-//   { id, prompt (html), options: [{ html, correct, key, group? }], explain (html), say?, optionsClass?, keepOrder? }
+//   { id, prompt (html), options: [{ html, correct, key, group? }], explain (html), say?, hear?, optionsClass?, keepOrder? }
+// A game with sideSpeak: true shows a big 🔊 button at the left side of the screen; it reads the question's `hear` list in order
+// (for a letter: its sound, then its example word).
 // Sound plays ONLY when a 🔊 button is pressed (never by itself). `say` is the answer's word or phrase: a 🔊 button for it
 // is added to the explanation after a correct answer, unless the explanation already has one.
 // A custom game (the letter board, the memory game) registers { kind: 'custom', build(section, game), init(game) }.
@@ -34,6 +36,7 @@ function enEsc(s){
 }
 function enText(s, cls){ return '<span class="en' + (cls ? ' ' + cls : '') + '" dir="ltr" lang="en">' + enEsc(s) + '</span>'; }
 function heSay(s, cls){ return '<span class="he-say' + (cls ? ' ' + cls : '') + '" dir="rtl" lang="he">' + enEsc(s) + '</span>'; }
+// text may hold several parts separated by '|': they are read one after the other
 function enSpeakBtn(text, label){
   return '<button type="button" class="en-speak" data-say="' + enEsc(text) + '" title="השמעה">🔊' + (label ? ' <span>' + label + '</span>' : '') + '</button>';
 }
@@ -77,11 +80,13 @@ const EnSpeech = (function(){
       return false;
     }
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    if (voice) u.voice = voice;
-    u.rate = rate || 0.8;
-    synth.speak(u);
+    String(text).split('|').forEach(part => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = 'en-US';
+      if (voice) u.voice = voice;
+      u.rate = rate || 0.8;
+      synth.speak(u);                                   // queued: the parts play one after another
+    });
     return true;
   }
   return { say };
@@ -158,6 +163,11 @@ function enAsk(game){
   if (ruleEl && game.rule) ruleEl.innerHTML = game.rule(prog.tier);
   const q = enNextQuestion(game, prog.tier);
   promptEl.innerHTML = q.prompt;
+  const sideBtn = id('side-speak');
+  if (sideBtn){
+    sideBtn.classList.toggle('hidden', !q.hear);
+    sideBtn.setAttribute('data-say', q.hear ? q.hear.join('|') : '');
+  }
   explEl.innerHTML = '';
   nextBtn.classList.add('hidden');
   optionsEl.className = 'en-options' + (q.optionsClass ? ' ' + q.optionsClass : '');
@@ -212,7 +222,8 @@ function enBuildQuizScreen(section, game){
     '<div class="en-prompt" id="en-' + game.key + '-prompt"></div>' +
     '<div class="en-options" id="en-' + game.key + '-options"></div>' +
     '<div class="iq-explanation en-explanation" id="en-' + game.key + '-explanation"></div>' +
-    '<button class="btn iq-next-btn hidden" id="en-' + game.key + '-next-btn">השאלה הבאה ⬅️</button>';
+    '<button class="btn iq-next-btn hidden" id="en-' + game.key + '-next-btn">השאלה הבאה ⬅️</button>' +
+    (game.sideSpeak ? '<button type="button" class="en-side-speak hidden" id="en-' + game.key + '-side-speak" data-say="">🔊<span>איך נשמעת האות?</span></button>' : '');
   section.querySelector('#en-' + game.key + '-next-btn').addEventListener('click', () => enAsk(game));
 }
 

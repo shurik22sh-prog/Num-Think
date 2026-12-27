@@ -82,6 +82,28 @@
 .en-speak:hover{ transform:translateY(-2px); }
 .en-prompt .en-speak{ font-size:24px; padding:8px 18px; }
 
+/* ---- the big "how does the letter sound" button, fixed at the left side of the screen ---- */
+.en-side-speak{
+  position:fixed; left:18px; top:50%; transform:translateY(-50%);
+  z-index:50;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  width:104px; padding:14px 8px;
+  border:none; border-radius:var(--radius-lg);
+  background:linear-gradient(160deg,var(--secondary),var(--secondary-dark));
+  color:#fff; font-family:inherit; font-size:40px; line-height:1;
+  box-shadow:var(--shadow); cursor:pointer;
+  transition:transform 0.15s ease, filter 0.15s ease;
+}
+.en-side-speak span{ font-size:14px; font-weight:700; line-height:1.25; }
+.en-side-speak:hover{ transform:translateY(-50%) scale(1.05); filter:brightness(1.06); }
+.en-side-speak:active{ transform:translateY(-50%) scale(0.97); }
+/* tablet and phone: the question area reaches the screen edge, so the button sits in the bottom-left corner and the page keeps room for it */
+@media (max-width:1000px){
+  .en-side-speak{ top:auto; bottom:14px; left:12px; transform:none; width:auto; flex-direction:row; font-size:26px; padding:10px 16px; }
+  .en-side-speak:hover, .en-side-speak:active{ transform:none; }
+  .en-screen:has(.en-side-speak:not(.hidden)){ padding-bottom:76px; }
+}
+
 /* ---- answer options ---- */
 .en-options{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; max-width:720px; }
 .en-option{

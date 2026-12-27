@@ -72,12 +72,12 @@ function enCaseQuestion(tier){
     options: [{ html: enText(answerCh, 'en-opt-letter'), correct: true, key: answerCh }]
       .concat(distract.map(c => ({ html: enText(c, 'en-opt-letter'), correct: false, key: c }))),
     explain: 'נכון! ' + enLetterPair(L) + ' — זו אותה אות. ' + enSoundLine(L),
-    say: L.nameSay,
+    say: L.nameSay, letter: L.l, hear: [L.phon, L.word],
     optionsClass: 'en-options-letters'
   };
 }
 registerEnGame({
-  key: 'case', group: 'letters', icon: '🔠', title: 'אות גדולה, אות קטנה', subtitle: 'מצאו את הזוג', maxTier: 6,
+  key: 'case', group: 'letters', icon: '🔠', title: 'אות גדולה, אות קטנה', subtitle: 'מצאו את הזוג', maxTier: 6, sideSpeak: true,
   rule: tier => 'לכל אות באנגלית יש שתי צורות: <b>גדולה</b> (' + enText('A B C') + ') ו<b>קטנה</b> (' + enText('a b c') + '). ' +
     (tier >= 5 ? 'שימו לב לאותיות שדומות זו לזו, כמו ' + enText('b d p q') + '.' : 'לחצו על הצורה השנייה של אותה אות.'),
   makeQuestion: enCaseQuestion
@@ -107,7 +107,7 @@ function enSoundQuestion(tier){
       id: 'snd-' + L.l + '-ls',
       prompt: '<div class="en-ask">איך נשמעת האות?</div>' + enLetterPair(L, 'en-huge'),
       options: [L].concat(distract).map(soundOpt),
-      explain, say: L.word, optionsClass: 'en-options-sounds'
+      explain, say: L.word, letter: L.l, hear: [L.phon, L.word], optionsClass: 'en-options-sounds'
     };
   }
   const hint = tier === 3 ? '<div class="en-hint">' + L.emoji + '</div>' : '';
@@ -116,11 +116,11 @@ function enSoundQuestion(tier){
     prompt: '<div class="en-ask">איזו אות נשמעת כך?</div>' +
       '<div class="en-sound-prompt">' + heSay(L.sound, 'he-sound-huge') + enSpeakBtn(L.word) + '</div>' + hint,
     options: [L].concat(distract).map(letterOpt),
-    explain, say: L.word, optionsClass: 'en-options-letters'
+    explain, say: L.word, letter: L.l, hear: [L.phon, L.word], optionsClass: 'en-options-letters'
   };
 }
 registerEnGame({
-  key: 'sounds', group: 'letters', icon: '👂', title: 'צלילי האותיות', subtitle: 'איך נשמעת כל אות', maxTier: 5,
+  key: 'sounds', group: 'letters', icon: '👂', title: 'צלילי האותיות', subtitle: 'איך נשמעת כל אות', maxTier: 5, sideSpeak: true,
   rule: tier => tier <= 2
     ? 'מסתכלים על האות ובוחרים איך היא נשמעת. הצליל כתוב באותיות עבריות.'
     : 'שומעים צליל (לחצו על 🔊 כדי לשמוע מילה שמתחילה בו) ובוחרים את האות.' +
