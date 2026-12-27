@@ -38,11 +38,11 @@
 .nl-arrowhead{ fill:var(--ink); }
 .nl-tick{ stroke:var(--ink); stroke-width:2.5; }
 .nl-tick.nl-zero{ stroke-width:6; }
-.nl-label{ font-size:27px; font-weight:700; font-family:'Fredoka',sans-serif; }
+.nl-label{ font-size:27px; font-weight:500; font-family:'Fredoka',sans-serif; }
 .nl-pos{ fill:#C72C52; }
 .nl-neg{ fill:#3450D6; }
 .nl-nil{ fill:var(--ink); }
-.nl-mark text{ font-size:26px; font-weight:700; font-family:'Fredoka',sans-serif; }
+.nl-mark text{ font-size:26px; font-weight:500; font-family:'Fredoka',sans-serif; }
 .nl-mark circle{ stroke:#fff; stroke-width:3; }
 .nl-mark-chosen circle, .nl-mark-chosen text{ fill:var(--purple-dark); }
 .nl-mark-target circle, .nl-mark-target text{ fill:var(--orange-dark); }
@@ -53,7 +53,7 @@
 .nl-jump{ fill:none; stroke:var(--orange-dark); stroke-width:4; }
 .nl-jump-head{ fill:var(--orange-dark); }
 .nl-brace{ fill:none; stroke:var(--purple); stroke-width:3.5; }
-.nl-brace-text{ fill:var(--purple-dark); font-size:28px; font-weight:700; font-family:'Fredoka',sans-serif; }
+.nl-brace-text{ fill:var(--purple-dark); font-size:28px; font-weight:500; font-family:'Fredoka',sans-serif; }
 
 /* ---- answers ---- */
 .nl-answer{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 14px; width:100%; max-width:900px; }
