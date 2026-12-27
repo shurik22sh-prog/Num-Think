@@ -250,6 +250,9 @@
   display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px;
   width:100%; max-width:min(600px, 86vh);      /* a short window gets smaller cards, so a full board still fits */
 }
+.en-memory-grid.en-cols-5{ grid-template-columns:repeat(5, minmax(0, 1fr)); max-width:min(100%, 104vh); }
+.en-memory-grid.en-cols-6{ grid-template-columns:repeat(6, minmax(0, 1fr)); max-width:min(100%, 124vh); }
+.en-memory-grid.en-cols-7{ grid-template-columns:repeat(7, minmax(0, 1fr)); max-width:min(100%, 144vh); }
 .en-mem-card{
   position:relative; aspect-ratio:3/2;
   border:3px solid var(--purple); border-radius:var(--radius-md);
@@ -280,5 +283,6 @@
   .en-options-words .en-option{ min-width:120px; }
   .en-opt-word{ font-size:22px; }
   .en-memory-grid{ gap:8px; }
+  .en-memory-grid.en-cols-5, .en-memory-grid.en-cols-6, .en-memory-grid.en-cols-7{ grid-template-columns:repeat(4, minmax(0, 1fr)); max-width:100%; }          /* a phone is tall: four columns, more rows */
   .menu-btn.hero-math .emoji, .menu-btn.hero-en .emoji{ font-size:56px; }
 }

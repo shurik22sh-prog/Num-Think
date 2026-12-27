@@ -246,9 +246,9 @@ function run(){
     return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.slice(0, 4).join(' ; ') : history.length + ' questions, each letter ' + Math.min(...values) + '-' + Math.max(...values) + ' times' };
   });
 
-  test('EN-14 letter memory boards on every level: each letter once, as one capital and one small card; 4/4/6/8/6/8 pairs; level 1 only look-the-same letters; levels 5-6 hold a family of look-alikes', () => {
+  test('EN-14 letter memory boards on every level: each letter once, as one capital and one small card; 4/6/8/10/12/14 pairs (every level adds cards); level 1 only look-the-same letters; levels 5-6 hold a family of look-alikes', () => {
     const q = H.loadProject(); q.seed(14); const bad = [];
-    const want = { 1: 4, 2: 4, 3: 6, 4: 8, 5: 6, 6: 8 };
+    const want = { 1: 4, 2: 6, 3: 8, 4: 10, 5: 12, 6: 14 };
     for (let t = 1; t <= 6; t++) for (let i = 0; i < 100; i++){
       const b = q.ctx.enCaseMemoryBoard(t), ids = b.letters.map(L => L.l);
       if (ids.length !== want[t] || new Set(ids).size !== want[t] || b.cards.length !== 2 * want[t]) bad.push('t' + t + ' has ' + ids.join(''));

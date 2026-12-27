@@ -253,6 +253,8 @@ function enMemoryRun(game, cards){
   const grid = id('grid'), status = id('status'), nextBtn = id('next');
   nextBtn.classList.add('hidden');
   grid.innerHTML = '';
+  // up to 16 cards in four columns; a bigger board gets more columns, so it stays four rows high and fits the screen
+  grid.className = 'en-memory-grid' + (cards.length > 16 ? ' en-cols-' + Math.ceil(cards.length / 4) : '');
   let open = [], matched = 0, misses = 0, busy = false;
   const pairs = cards.length / 2;
   const showStatus = () => { status.textContent = 'זוגות: ' + matched + ' / ' + pairs + ' · טעויות: ' + misses; };

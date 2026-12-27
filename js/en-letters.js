@@ -101,9 +101,9 @@ registerEnGame({
 });
 
 /* ---- memory: match each capital letter with its small letter ---- */
-// tiers: 1 four letters that look the same in both sizes, 2 four of any letters, 3 six, 4 eight,
-// 5 six with a family of look-alikes (b d p q ...), 6 eight with a family
-const EN_CASE_MEMORY_PAIRS = { 1: 4, 2: 4, 3: 6, 4: 8, 5: 6, 6: 8 };
+// every level adds two pairs (four cards). tiers: 1 letters that look the same in both sizes, 2-4 any letters,
+// 5-6 with a family of look-alikes among them (b d p q ...)
+const EN_CASE_MEMORY_PAIRS = { 1: 4, 2: 6, 3: 8, 4: 10, 5: 12, 6: 14 };
 const EN_CASE_FAMILIES = ['bdpq', 'mnwu', 'ijlt'];
 
 function enCaseMemoryBoard(tier){
