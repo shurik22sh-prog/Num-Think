@@ -101,45 +101,50 @@ registerEnGame({
 /* ---- 3. letter sounds ---- */
 // tiers: 1 letter -> sound, consonants only, 3 options; 2 all letters, 4 options; 3 sound (+ example word) -> capital letter;
 // 4 sound only -> small letter; 5 both directions with sounds that are easy to mix up
+// the game's answer for a letter is L.quiz (its name for some letters, its sound for the others); every letter's quiz text is
+// different, so any set of letters gives a question with one right answer. 🔊 says the name when the answer is the name,
+// and the example word when the answer is the sound.
+function enQuizSay(L){ return L.quizName ? L.nameSay : L.word; }
 function enSoundQuestion(tier){
   const pool = tier === 1 ? EN_LETTERS.filter(L => !L.vowel) : EN_LETTERS;
   const L = pickOne(pool);
   const toSound = tier <= 2 ? true : tier <= 4 ? false : Math.random() < 0.5;
   const nOpts = tier === 1 ? 3 : 4;
-  const candidates = EN_LETTERS.filter(x => x.group !== L.group && (tier > 1 || !x.vowel));
+  const candidates = EN_LETTERS.filter(x => x !== L && (tier > 1 || !x.vowel));
   let distract = [];
   if (tier >= 5){
     const near = (EN_SOUND_NEIGHBOURS[L.group] || '').split('');
-    distract = enPickDistinct(candidates.filter(x => near.includes(x.group)), nOpts - 1, x => x.group);
+    distract = enPickDistinct(candidates.filter(x => near.includes(x.group)), nOpts - 1, x => x.quiz);
   }
-  distract = distract.concat(enPickDistinct(candidates, nOpts - 1 - distract.length, x => x.group, distract.map(x => x.group).concat([L.group])));
+  distract = distract.concat(enPickDistinct(candidates, nOpts - 1 - distract.length, x => x.quiz, distract.map(x => x.quiz).concat([L.quiz])));
   const small = tier === 4 || (tier >= 5 && Math.random() < 0.5);
-  const letterOpt = x => ({ html: enText(small ? x.l : x.u, 'en-opt-letter'), correct: x === L, key: x.l, group: x.group });
-  const soundOpt = x => ({ html: heSay(x.sound, 'he-opt-sound'), correct: x === L, key: x.sound, group: x.group });
-  const explain = 'האות ' + enLetterPair(L) + ' נשמעת ' + enSoundLine(L) + ' ' + enSpeakBtn(L.word);
+  const letterOpt = x => ({ html: enText(small ? x.l : x.u, 'en-opt-letter'), correct: x === L, key: x.l, group: x.quiz });
+  const soundOpt = x => ({ html: heSay(x.quiz, 'he-opt-sound'), correct: x === L, key: x.quiz, group: x.quiz });
+  const sayIt = enQuizSay(L);
+  const explain = 'האות ' + enLetterPair(L) + ' נשמעת ' +
+    (L.quizName ? heSay(L.quiz, 'he-sound-inline') : enSoundLine(L)) + ' ' + enSpeakBtn(sayIt);
   if (toSound){
     return {
       id: 'snd-' + L.l + '-ls',
       prompt: '<div class="en-ask">איך נשמעת האות?</div>' + enLetterPair(L, 'en-huge'),
       options: [L].concat(distract).map(soundOpt),
-      explain, say: L.word, letter: L.l, hear: [L.nameSay], optionsClass: 'en-options-sounds'
+      explain, say: sayIt, letter: L.l, hear: [L.nameSay], optionsClass: 'en-options-sounds'
     };
   }
   const hint = tier === 3 ? '<div class="en-hint">' + L.emoji + '</div>' : '';
   return {
     id: 'snd-' + L.l + '-sl',
     prompt: '<div class="en-ask">איזו אות נשמעת כך?</div>' +
-      '<div class="en-sound-prompt">' + heSay(L.sound, 'he-sound-huge') + enSpeakBtn(L.word) + '</div>' + hint,
+      '<div class="en-sound-prompt">' + heSay(L.quiz, 'he-sound-huge') + enSpeakBtn(sayIt) + '</div>' + hint,
     options: [L].concat(distract).map(letterOpt),
-    explain, say: L.word, letter: L.l, hear: [L.nameSay], optionsClass: 'en-options-letters'
+    explain, say: sayIt, letter: L.l, hear: [L.nameSay], optionsClass: 'en-options-letters'
   };
 }
 registerEnGame({
   key: 'sounds', group: 'letters', icon: '👂', title: 'צלילי האותיות', subtitle: 'איך נשמעת כל אות', maxTier: 5, sideSpeak: true,
   rule: tier => tier <= 2
-    ? 'מסתכלים על האות ובוחרים איך היא נשמעת. הצליל כתוב באותיות עבריות.'
-    : 'שומעים צליל (לחצו על 🔊 כדי לשמוע מילה שמתחילה בו) ובוחרים את האות.' +
-      ' <b>שימו לב:</b> ' + enText('C') + ' ו-' + enText('K') + ' נשמעות שתיהן ' + heSay('ק') + ', ולכן הן אף פעם לא מופיעות יחד.',
+    ? 'מסתכלים על האות ובוחרים איך היא נשמעת. התשובה כתובה באותיות עבריות.'
+    : 'רואים איך האות נשמעת (לחצו על 🔊 כדי לשמוע) ובוחרים את האות.',
   makeQuestion: enSoundQuestion
 });
 

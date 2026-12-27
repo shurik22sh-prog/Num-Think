@@ -193,10 +193,30 @@ function run(){
         if (!L){ bad.push(key + ' t' + t + ' no letter'); continue; }
         if (!q.hear || q.hear.join('|') !== L.nameSay) bad.push(key + ' t' + t + ' hear ' + q.hear);
         const right = q.options.find(o => o.correct).key;
-        if (![L.l, L.u, L.sound].includes(right)) bad.push(key + ' t' + t + ' right answer ' + right + ' is not ' + L.u);
+        if (![L.l, L.u, L.quiz].includes(right)) bad.push(key + ' t' + t + ' right answer ' + right + ' is not ' + L.u);
       }
     }
     games.filter(g => !['case', 'sounds'].includes(g.key)).forEach(g => { if (g.sideSpeak) bad.push(g.key + ' should not have the side button'); });
+    return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.slice(0, 5).join(' ; ') : 'ok' };
+  });
+
+  test('EN-12 letter-sounds answers (set by the teacher): names for A-K, Q, T, U, V, Y as listed, the sound for the other letters; all 26 different; the game shows exactly these texts and 🔊 says the name for a name answer', () => {
+    const bad = [];
+    const expected = { A: 'אֵיי', B: 'בִּי', C: 'סִי', D: 'דִּי', E: 'אִי', F: 'אֵף', G: "גִ'י", H: "אֵייץ'", I: 'אַיי', J: "גֵ'יי", K: 'קֵיי', Q: 'קְיוּ', T: 'טִי', U: 'יוּ', V: 'וִי', Y: 'וַואי' };
+    letters.forEach(L => {
+      const want = expected[L.u] || L.sound;
+      if (L.quiz !== want) bad.push(L.u + ': ' + L.quiz + ' (expected ' + want + ')');
+      if (expected[L.u] && L.name !== expected[L.u]) bad.push(L.u + ' name on the card ' + L.name + ' (expected ' + expected[L.u] + ')');
+      if (!!L.quizName !== !!expected[L.u]) bad.push(L.u + ' quizName flag');
+    });
+    if (new Set(letters.map(L => L.quiz)).size !== 26) bad.push('two letters share an answer');
+    const g = quiz.find(x => x.key === 'sounds');
+    for (let t = 1; t <= g.maxTier; t++) for (let i = 0; i < N; i++){
+      const q = g.makeQuestion(t), L = letters.find(x => x.l === q.letter);
+      const shown = (q.options[0].html + q.prompt).match(/he-[a-z-]*sound[^>]*>([^<]+)</);
+      if (shown && !letters.some(M => M.quiz === shown[1])) bad.push('t' + t + ' shows ' + shown[1]);
+      if (q.say !== (expected[L.u] ? L.nameSay : L.word)) bad.push('t' + t + ' ' + L.u + ' says ' + q.say);
+    }
     return { pass: !bad.length, info: bad.length ? 'WRONG: ' + bad.slice(0, 5).join(' ; ') : 'ok' };
   });
 

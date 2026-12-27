@@ -72,7 +72,7 @@
 }
 .en-blank.en-blank-letter{ min-width:0.62em; }
 .en-blank.en-blank-word{ min-width:3em; }
-.en-blank.filled{ min-width:0; color:var(--green-dark); border-bottom-color:var(--green); }
+.en-blank.filled{ min-width:0; height:auto; line-height:1.05; vertical-align:baseline; color:var(--green-dark); border-bottom-color:var(--green); }          /* a filled gap sits on the word's own baseline */
 .en-reveal{ visibility:hidden; }
 .en-reveal.shown{ visibility:visible; }
 .en-mark-vowel{ color:var(--red-dark); text-decoration:underline; text-underline-offset:5px; }
@@ -138,6 +138,7 @@
 .en-opt-article{ font-size:clamp(28px,5.5vh,40px); }
 .en-opt-gloss{ font-size:14px; opacity:0.7; font-weight:600; }
 .en-options-letters .en-option, .en-options-sounds .en-option{ width:clamp(64px,11vh,96px); height:clamp(64px,11vh,96px); padding:4px; }
+.en-options-sounds .en-option{ width:auto; min-width:clamp(64px,11vh,96px); padding:4px 12px; }          /* a letter's name (אֵייץ') may be wider than a square */
 .en-options-pics .en-option{ min-width:clamp(96px,15vh,120px); min-height:clamp(64px,11vh,96px); font-size:clamp(30px,5.5vh,44px); }
 .en-options-articles .en-option{ width:130px; height:clamp(64px,11vh,96px); }
 .en-options-words .en-option{ min-width:150px; }
@@ -267,6 +268,7 @@
 
 @media (max-width:600px){
   .en-options-letters .en-option, .en-options-sounds .en-option{ width:76px; height:76px; }
+  .en-options-sounds .en-option{ width:auto; min-width:76px; }
   .en-opt-letter{ font-size:36px; }
   .he-opt-sound{ font-size:32px; }
   .en-options-pics{ gap:8px; }
