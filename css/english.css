@@ -22,6 +22,18 @@
 .menu-btn.hero-math{ padding:44px 24px; background:linear-gradient(160deg,var(--secondary),var(--blue)); }
 .menu-btn.hero-en{ padding:44px 24px; background:linear-gradient(160deg,var(--orange),var(--pink)); }
 .menu-btn.hero-math .emoji, .menu-btn.hero-en .emoji{ font-size:70px; }
+.menu-btn.hero-sets{ padding:40px 24px; background:linear-gradient(160deg,#3b4a8c,#1d2440); text-decoration:none; text-align:center; }
+.menu-btn.hero-sets .emoji{ font-size:70px; }
+/* four cards on the home page: all of them on one screen, on a laptop and on a phone */
+@media (max-height:780px), (max-width:600px){
+  #home-menu .menu-grid .menu-btn{ padding:16px 10px; gap:6px; }
+  #home-menu .menu-grid .menu-btn span.emoji{ font-size:46px; }
+}
+@media (max-width:600px){
+  #home-menu .menu-grid-hero{ grid-template-columns:1fr 1fr; gap:12px; }
+  #home-menu .menu-grid .menu-btn{ font-size:16px; text-align:center; }
+  #home-menu .menu-grid .menu-btn .label-sub{ font-size:12px; }
+}
 
 /* ---- English menu: one heading per topic ---- */
 .en-menu-groups{ width:100%; max-width:900px; display:flex; flex-direction:column; align-items:center; gap:12px; }
@@ -284,5 +296,5 @@
   .en-opt-word{ font-size:22px; }
   .en-memory-grid{ gap:8px; }
   .en-memory-grid.en-cols-5, .en-memory-grid.en-cols-6, .en-memory-grid.en-cols-7{ grid-template-columns:repeat(4, minmax(0, 1fr)); max-width:100%; }          /* a phone is tall: four columns, more rows */
-  .menu-btn.hero-math .emoji, .menu-btn.hero-en .emoji{ font-size:56px; }
+  .menu-btn.hero-math .emoji, .menu-btn.hero-en .emoji, .menu-btn.hero-sets .emoji{ font-size:56px; }
 }
