@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/english.css">
 <link rel="stylesheet" href="css/numberline.css">
 <link rel="stylesheet" href="css/archimedes.css">
+<link rel="stylesheet" href="css/shapes.css">
 </head>
 <body>
 <div id="app">
@@ -26,7 +27,7 @@
       <button class="menu-btn hero-math" data-nav="main">
         <span class="emoji">🔢</span>
         <span>חשבון ומתמטיקה</span>
-        <span class="label-sub">לוח הכפל, אימוני חשיבה, שברים וציר המספרים</span>
+        <span class="label-sub">לוח הכפל, חשיבה, שברים, ציר המספרים וצורות</span>
       </button>
       <button class="menu-btn hero-en" data-nav="en-menu">
         <span class="emoji">🔤</span>
@@ -72,6 +73,10 @@
         <span class="emoji">📏</span>
         <span>ציר המספרים</span>
         <span class="label-sub">מספרים חיוביים ושליליים</span>
+      </button>
+      <button class="menu-btn hero-geo" data-nav="geo-menu">
+        <span class="emoji">🔷</span>
+        <span>צורות</span>
       </button>
     </div>
   </main>
@@ -410,6 +415,17 @@
 
   <div id="nl-screens-root"></div>
 
+  <main id="geo-menu" class="menu-screen hidden">
+    <div class="activity-topbar" style="max-width:900px;">
+      <button class="btn back" data-back="main">➡ חזרה לחשבון</button>
+      <span class="activity-title">🔷 צורות</span>
+      <span style="width:120px"></span>
+    </div>
+    <div class="menu-grid" id="geo-menu-grid"></div>
+  </main>
+
+  <div id="geo-screens-root"></div>
+
   <section id="arch" class="activity-screen hidden"></section>
 
   <main id="en-menu" class="menu-screen hidden">
@@ -448,6 +464,10 @@
 <script src="js/nl-axis.js"></script>
 <script src="js/nl-core.js"></script>
 <script src="js/nl-games.js"></script>
+<script src="js/geo-math.js"></script>
+<script src="js/geo-core.js"></script>
+<script src="js/geo-games.js"></script>
+<script src="js/geo-games2.js"></script>
 <script src="js/arch-core.js"></script>
 <script src="js/arch-data.js"></script>
 <script src="js/arch-pics.js"></script>
@@ -457,6 +477,6 @@
 <script src="js/en-letters.js"></script>
 <script src="js/en-plural.js"></script>
 <script src="js/en-articles.js"></script>
-<script>buildAllIQScreens(); buildAllEnScreens(); buildAllNlScreens();</script>
+<script>buildAllIQScreens(); buildAllEnScreens(); buildAllNlScreens(); buildAllGeoScreens();</script>
 </body>
 </html>
