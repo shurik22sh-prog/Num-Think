@@ -513,11 +513,24 @@ let frac5Level = 1;
 let frac5History = [];
 let frac5Pos = -1;
 
+// Each level is a clear step up: the reduced fraction gets a bigger denominator
+// and it is multiplied by a much bigger number. The big multipliers have many
+// divisors, so the child can also get there in several small steps.
+const FRAC5_LEVELS = [
+  { minD: 2,  maxD: 6,  mults: [2, 3] },                        // up to 18
+  { minD: 4,  maxD: 10, mults: [6, 7, 8, 9] },                  // up to 90
+  { minD: 5,  maxD: 12, mults: [9, 10, 12] },                   // up to 144
+  { minD: 6,  maxD: 15, mults: [14, 15, 16, 18] },              // up to 270
+  { minD: 7,  maxD: 16, mults: [21, 24, 25, 27] },              // up to 432
+  { minD: 8,  maxD: 18, mults: [28, 30, 32, 36] },              // up to 648
+  { minD: 9,  maxD: 20, mults: [42, 45, 48] },                  // up to 960
+  { minD: 10, maxD: 20, mults: [54, 56, 60, 64, 70, 72] },      // up to 1440
+  { minD: 11, maxD: 24, mults: [75, 80, 84, 90] },              // up to 2160
+  { minD: 12, maxD: 25, mults: [96, 100, 108, 120] },           // up to 3000
+];
+
 function frac5ParamsForLevel(level){
-  const l = Math.min(level, FRAC_MAX_LEVEL);
-  const maxD = [8, 8, 10, 10, 12][l - 1];
-  const multRange = [[2, 4], [2, 4], [2, 5], [3, 5], [3, 6]][l - 1];
-  return { maxD, multRange };
+  return FRAC5_LEVELS[Math.min(level, FRAC5_LEVELS.length) - 1];
 }
 
 function initFrac5(){
@@ -531,37 +544,41 @@ function initFrac5(){
 }
 registerInit('frac5', initFrac5);
 
+function frac5Reduced(minD, maxD){
+  let n, d;
+  do { d = randInt(minD, maxD); n = randInt(1, d - 1); } while (fracGcd(n, d) !== 1);
+  return { n, d };
+}
+
 function frac5GenerateRound(){
-  const { maxD, multRange } = frac5ParamsForLevel(frac5Level);
-  const raw = fracRandomProper(maxD);
-  const base = fracSimplify(raw.n, raw.d); // must already be in lowest terms, or "fully reduced" below would be wrong
-  const mult = randInt(multRange[0], multRange[1]);
+  const { minD, maxD, mults } = frac5ParamsForLevel(frac5Level);
+  const base = frac5Reduced(minD, maxD);
+  const mult = pickOne(mults);
   const n = base.n * mult, d = base.d * mult;
 
-  const rawDistractors = [];
-  const g = fracGcd(n, d);
-  for (let f = 2; f < g; f++){
-    if (n % f === 0 && d % f === 0){ rawDistractors.push({ n: n / f, d: d / f }); break; }
-  }
-  rawDistractors.push({ n: base.d, d: base.n });          // swapped numerator/denominator
-  rawDistractors.push({ n: base.n + 1, d: base.d });      // off-by-one numerator
-  rawDistractors.push({ n: n, d: d });                    // didn't reduce at all
+  // The wrong answers have to look as likely as the right one, or a big
+  // question can be answered by picking whatever looks small.
+  let p = 2;
+  while (mult % p) p++;
+  const partial = { n: base.n * p, d: base.d * p };   // equal, but not fully reduced
+  const near = shuffle([[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, -1], [2, 0], [-2, 0]])
+    .map(([dn, dd]) => ({ n: base.n + dn, d: base.d + dd }))
+    .filter(f => f.n > 0 && f.n < f.d && fracGcd(f.n, f.d) === 1);
 
   const seen = new Set([base.n + '/' + base.d]);
   const distractorFracs = [];
-  rawDistractors.forEach(f => {
+  const add = f => {
     const label = f.n + '/' + f.d;
-    if (!seen.has(label)){ distractorFracs.push(f); seen.add(label); }
-  });
-  let guard = 0;
-  while (distractorFracs.length < 3 && guard < 100){
-    guard++;
-    const f = { n: randInt(1, 11), d: randInt(2, 12) };
-    const label = f.n + '/' + f.d;
-    if (!seen.has(label)){ distractorFracs.push(f); seen.add(label); }
+    if (!seen.has(label) && distractorFracs.length < 3){ distractorFracs.push(f); seen.add(label); }
+  };
+  add(partial);
+  near.forEach(add);
+  while (distractorFracs.length < 3){
+    const f = frac5Reduced(2, maxD + 2);
+    if (f.n * base.d !== base.n * f.d) add(f);
   }
 
-  const optionFracs = shuffle([base, ...distractorFracs.slice(0, 3)]);
+  const optionFracs = shuffle([base, ...distractorFracs]);
   return { n, d, base, optionFracs, answered: false };
 }
 
@@ -596,9 +613,10 @@ function handleFrac5Answer(isCorrect, btn, snap){
     frac5Progress++;
     updateFracProgress('frac5', frac5Progress, FRAC_ROUND_TARGET);
     if (frac5Progress >= FRAC_ROUND_TARGET){
-      frac5Level++;
+      const last = frac5Level >= FRAC5_LEVELS.length;
+      if (!last) frac5Level++;
       document.getElementById('frac5-level-num').textContent = frac5Level;
-      showToast('🎉 רצף מצוין! עוברים לרמה ' + frac5Level + '...', ['green', 'green-dark']);
+      showToast(last ? '🏆 כל הכבוד! את הרמה הקשה ביותר כבר עברת' : '🎉 רצף מצוין! עוברים לרמה ' + frac5Level + '...', ['green', 'green-dark']);
       launchConfetti(60);
       SoundFX.playWin();
       frac5Progress = 0;
