@@ -7,7 +7,7 @@
 #app:has(#arch:not(.hidden)) header.app-header{ display:none; }          /* every screen has its own top bar */
 #arch{ gap:12px; }
 #arch .activity-topbar{ max-width:860px; }
-.ar-score{ background:#fff; border:2px solid #F0CE55; border-radius:999px; padding:6px 16px; font-size:18px; font-weight:600; white-space:nowrap; }
+.ar-score{ background:#fff; border:3px solid #F0CE55; border-radius:999px; padding:8px 24px; font-size:28px; font-weight:600; white-space:nowrap; }
 .ar-note{ font-size:16px; opacity:0.75; text-align:center; }
 
 /* frosted glass: the page's soft colours show through the white */
@@ -105,7 +105,7 @@
 @media (max-width:600px){
   #arch .activity-topbar .btn{ font-size:13px; padding:6px 10px; }
   #arch .activity-title{ font-size:16px; text-align:center; }
-  .ar-score{ font-size:14px; padding:4px 10px; }
+  .ar-score{ font-size:17px; padding:3px 8px; }
   .ar-card{ padding:12px 10px; }
   .ar-option{ min-width:80px; }
   .ar-table th, .ar-table td{ padding:4px 3px; font-size:14px; }
