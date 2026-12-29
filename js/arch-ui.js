@@ -70,7 +70,7 @@ function arQuestion(index, wanted){
   arSave(arState);
   const root = arRoot();
   root.innerHTML = '';
-  root.appendChild(arChrome('שאלה ' + q.n + ' מתוך ' + AR_QUESTIONS.length, arFolder, '➡ חזרה לתקייה'));
+  root.appendChild(arChrome('שאלה ' + q.n + ' מתוך ' + AR_QUESTIONS.length, arFolder, '➡ חזרה לתיקייה'));
   const card = arEl('div', 'ar-card');
   if (q.intro) card.appendChild(arEl('div', 'ar-intro', arFmt(q.intro)));
   if (q.pic) card.appendChild(arEl('div', '', arPic(q.pic)));
