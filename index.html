@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/fractions.css">
 <link rel="stylesheet" href="css/english.css">
 <link rel="stylesheet" href="css/numberline.css">
+<link rel="stylesheet" href="css/archimedes.css">
 </head>
 <body>
 <div id="app">
@@ -31,6 +32,11 @@
         <span class="emoji">🔤</span>
         <span>אנגלית</span>
         <span class="label-sub">אותיות, יחיד ורבים, <span class="en" dir="ltr" lang="en">a</span> ו-<span class="en" dir="ltr" lang="en">an</span></span>
+      </button>
+      <button class="menu-btn hero-arch" data-nav="arch">
+        <span class="emoji">📘</span>
+        <span>ספר ארכימדס כיתה ז</span>
+        <span class="label-sub">שאלות מהספר, עם ניקוד וסיכום</span>
       </button>
     </div>
   </main>
@@ -399,6 +405,8 @@
 
   <div id="nl-screens-root"></div>
 
+  <section id="arch" class="activity-screen hidden"></section>
+
   <main id="en-menu" class="menu-screen hidden">
     <div class="activity-topbar" style="max-width:900px;">
       <button class="btn back" data-back="home">➡ חזרה למסך הבית</button>
@@ -435,6 +443,10 @@
 <script src="js/nl-axis.js"></script>
 <script src="js/nl-core.js"></script>
 <script src="js/nl-games.js"></script>
+<script src="js/arch-core.js"></script>
+<script src="js/arch-data.js"></script>
+<script src="js/arch-pics.js"></script>
+<script src="js/arch-ui.js"></script>
 <script src="js/en-core.js"></script>
 <script src="js/en-data.js"></script>
 <script src="js/en-letters.js"></script>
