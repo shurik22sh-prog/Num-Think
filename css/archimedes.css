@@ -10,7 +10,8 @@
 .ar-score{ background:#fff; border:2px solid #F0CE55; border-radius:999px; padding:6px 16px; font-size:18px; font-weight:600; white-space:nowrap; }
 .ar-note{ font-size:16px; opacity:0.75; text-align:center; }
 
-.ar-card{ width:100%; max-width:860px; background:rgba(255,255,255,0.85); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); padding:clamp(12px,2.4vh,22px) 20px; display:flex; flex-direction:column; gap:10px; align-items:center; }
+/* frosted glass: the page's soft colours show through the white */
+.ar-card{ width:100%; max-width:860px; background:rgba(255,255,255,0.52); border:1.5px solid #fff; border-radius:var(--radius-lg); box-shadow:0 10px 30px rgba(80,90,160,0.14); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); padding:clamp(12px,2.4vh,22px) 20px; display:flex; flex-direction:column; gap:10px; align-items:center; }
 .ar-intro{ font-size:clamp(17px,2.5vh,20px); line-height:1.7; text-align:center; max-width:780px; }
 .ar-tabs{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
 .ar-tab{ font-family:inherit; font-size:15px; font-weight:600; padding:5px 14px; border-radius:999px; border:2px solid #D7DCF5; background:#fff; color:var(--ink); cursor:pointer; }
@@ -91,7 +92,7 @@
 .ar-counts .bad{ color:var(--red-dark); }
 .ar-tools{ display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
 .ar-list{ width:100%; max-width:760px; display:flex; flex-direction:column; gap:6px; }
-.ar-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:#fff; border-radius:var(--radius-sm); padding:6px 12px; }
+.ar-row{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; background:rgba(255,255,255,0.52); border:1.5px solid #fff; box-shadow:0 4px 14px rgba(80,90,160,0.1); border-radius:var(--radius-sm); padding:6px 12px; }
 .ar-row-name{ font-weight:600; min-width:80px; }
 .ar-chip{ font-family:inherit; font-size:14px; font-weight:600; border-radius:999px; padding:3px 12px; border:2px solid #D7DCF5; background:#fff; color:#6B7180; cursor:pointer; }
 .ar-chip.good{ border-color:var(--green-dark); color:var(--green-dark); }
