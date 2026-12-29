@@ -361,9 +361,9 @@ function arSummaryPage(date){
 
   write('מתוך ' + t.total + ' נקודות אפשריות  ·  תאריך: ' + date, 620, 625, 28, '#3A3352', 'center', 600);
 
-  // below the party: what was right and what was not
-  [['✓ נכון: ' + t.points, '#04A87D', 960], ['✗ לא נכון: ' + t.wrong, '#D22F56', 620], ['— עוד לא: ' + t.open, '#8D93A6', 280]].forEach(([text, colour, x]) => {
-    box(x - 140, 682, 280, 52, 26, colour);
+  // below the party: only what was right and what is still waiting (a child's page does not count mistakes)
+  [['שאלות שנענו נכון: ' + t.points, '#04A87D', 855], ['שאלות שעוד לא נענו: ' + (t.total - t.points), '#8D93A6', 385]].forEach(([text, colour, x]) => {
+    box(x - 210, 682, 420, 52, 26, colour);
     write(text, x, 718, 28, '#ffffff', 'center', 700);
   });
   const perColumn = Math.ceil(AR_QUESTIONS.length / 2);
@@ -373,7 +373,7 @@ function arSummaryPage(date){
     write('שאלה ' + question.n, x, y, 26, '#3A3352', 'right', 700);
     question.parts.forEach((_, i) => {
       const status = arState.status[arPartId(question, i)];
-      const [mark, colour] = arSolved(status) ? ['✓', '#04A87D'] : status ? ['✗', '#D22F56'] : ['—', '#B7BCCC'];
+      const [mark, colour] = arSolved(status) ? ['✓', '#04A87D'] : ['—', '#B7BCCC'];
       write((question.parts.length > 1 ? AR_LETTERS[i] + ' ' : '') + mark, x - 150 - i * 90, y, 27, colour, 'right', 700);
     });
   });
