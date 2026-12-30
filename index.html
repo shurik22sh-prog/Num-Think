@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/numberline.css">
 <link rel="stylesheet" href="css/archimedes.css">
 <link rel="stylesheet" href="css/shapes.css">
+<link rel="stylesheet" href="css/percent.css">
 </head>
 <body>
 <div id="app">
@@ -27,7 +28,7 @@
       <button class="menu-btn hero-math" data-nav="main">
         <span class="emoji">🔢</span>
         <span>חשבון ומתמטיקה</span>
-        <span class="label-sub">לוח הכפל, חשיבה, שברים, ציר המספרים וצורות</span>
+        <span class="label-sub">לוח הכפל, חשיבה, שברים, אחוזים, ציר המספרים וצורות</span>
       </button>
       <button class="menu-btn hero-en" data-nav="en-menu">
         <span class="emoji">🔤</span>
@@ -68,6 +69,11 @@
         <span class="emoji">🍕</span>
         <span>שברים</span>
         <span class="label-sub">שבעה משחקי שברים</span>
+      </button>
+      <button class="menu-btn hero-pc" data-nav="pc-menu">
+        <span class="emoji">💯</span>
+        <span>אחוזים</span>
+        <span class="label-sub">עשרה משחקים ודף הסבר</span>
       </button>
       <button class="menu-btn hero-nl" data-nav="nl-menu">
         <span class="emoji">📏</span>
@@ -427,6 +433,17 @@
 
   <div id="geo-screens-root"></div>
 
+  <main id="pc-menu" class="menu-screen hidden">
+    <div class="activity-topbar" style="max-width:900px;">
+      <button class="btn back" data-back="main">➡ חזרה לחשבון</button>
+      <span class="activity-title">💯 אחוזים</span>
+      <span style="width:120px"></span>
+    </div>
+    <div class="menu-grid" id="pc-menu-grid"></div>
+  </main>
+
+  <div id="pc-screens-root"></div>
+
   <section id="arch" class="activity-screen hidden"></section>
 
   <main id="en-menu" class="menu-screen hidden">
@@ -469,6 +486,8 @@
 <script src="js/geo-core.js"></script>
 <script src="js/geo-games.js"></script>
 <script src="js/geo-games2.js"></script>
+<script src="js/pc-core.js"></script>
+<script src="js/pc-games.js"></script>
 <script src="js/arch-core.js"></script>
 <script src="js/arch-data.js"></script>
 <script src="js/arch-pics.js"></script>
@@ -478,6 +497,6 @@
 <script src="js/en-letters.js"></script>
 <script src="js/en-plural.js"></script>
 <script src="js/en-articles.js"></script>
-<script>buildAllIQScreens(); buildAllEnScreens(); buildAllNlScreens(); buildAllGeoScreens();</script>
+<script>buildAllIQScreens(); buildAllEnScreens(); buildAllNlScreens(); buildAllGeoScreens(); buildAllPcScreens();</script>
 </body>
 </html>

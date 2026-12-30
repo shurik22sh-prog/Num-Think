@@ -20,6 +20,7 @@
 //   node _tests/run.js numberline                    focused tests of the number-line section (every game and level: one right answer, the line never writes the answer, order and comparisons exact, jumps add up, ltr numbers)
 //   node _tests/run.js archimedes                    focused tests of the Archimedes-book questions (41 questions, answer checking, score, PDF)
 //   node _tests/run.js geo                           focused tests of the shapes section (every game and level, answers checked independently)
+//   node _tests/run.js percent                       focused tests of the percentages section (every game and level, answers recomputed, memory boards)
 //   node _tests/run.js baseline [--n=20000] [--seed=1] [--dom=300]
 //                                                    measure the real game and COMPARE with the stored baseline
 //   node _tests/run.js all                           selftest, regression, variants, symmetry, ratio, then baseline (the normal full run)
@@ -251,6 +252,18 @@ function printGeo(){
   summary.push('geo: ' + passed + '/' + res.length + ' passed' + (passed === res.length ? '' : '  <-- FAILURES'));
 }
 
+function printPercent(){
+  const S = require('./suites/percent');
+  const res = S.run();
+  console.log('\n=== PERCENTAGES ===');
+  for (const t of res){
+    console.log((t.pass ? 'PASS ' : 'FAIL ') + t.name + (t.info ? '\n       ' + t.info : ''));
+    if (!t.pass) failed = true;
+  }
+  const passed = res.filter(t => t.pass).length;
+  summary.push('percent: ' + passed + '/' + res.length + ' passed' + (passed === res.length ? '' : '  <-- FAILURES'));
+}
+
 function printArchimedes(){
   const S = require('./suites/archimedes');
   const res = S.run();
@@ -327,8 +340,9 @@ if (cmd === 'english' || cmd === 'all') printEnglish();
 if (cmd === 'numberline' || cmd === 'all') printNumberline();
 if (cmd === 'archimedes' || cmd === 'all') printArchimedes();
 if (cmd === 'geo' || cmd === 'all') printGeo();
+if (cmd === 'percent' || cmd === 'all') printPercent();
 if (cmd === 'baseline' || cmd === 'all') printBaseline();
-if (!['selftest', 'regression', 'variants', 'symmetry', 'ratio', 'orientation', 'parts', 'props', 'topology', 'stack', 'net', 'advanced', 'insight', 'logic', 'analogy', 'english', 'numberline', 'archimedes', 'geo', 'baseline', 'all'].includes(cmd)){ console.log('unknown command ' + cmd); failed = true; }
+if (!['selftest', 'regression', 'variants', 'symmetry', 'ratio', 'orientation', 'parts', 'props', 'topology', 'stack', 'net', 'advanced', 'insight', 'logic', 'analogy', 'english', 'numberline', 'archimedes', 'geo', 'percent', 'baseline', 'all'].includes(cmd)){ console.log('unknown command ' + cmd); failed = true; }
 
 console.log('\n=== SUMMARY (' + cmd + ') ===');
 summary.forEach(s => console.log(s));

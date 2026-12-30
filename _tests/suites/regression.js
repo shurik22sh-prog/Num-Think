@@ -233,7 +233,7 @@ function run(opts){
 
   // ---- R6: scope of the change ----
   test('R6 scope: production changes since the reference are confined to the odd-one-out work (iq-visual.js oddone and analogies sections, iq-odd-core.js, iq-analogy-engine.js, the drawing margin in iq-shapes.js, the new iq-odd-*.js files, index.html script tags, one added iq.css block); the separate English section (js/en-*.js, css/english.css, the home split and English screens in index.html) is outside this scope', () => {
-    const isEnglish = f => /^(?:js\/(?:en|nl|arch)-[a-z]+\.js|js\/geo-[a-z0-9]+\.js|css\/(?:english|numberline|archimedes|shapes)\.css|sets\/[a-z]+\.(?:js|html)|js\/fractions-games\.js)$/.test(f);          // later sections and the fraction games are their own work, outside this scope
+    const isEnglish = f => /^(?:js\/(?:en|nl|arch|pc)-[a-z]+\.js|js\/geo-[a-z0-9]+\.js|css\/(?:english|numberline|archimedes|shapes|percent)\.css|sets\/[a-z]+\.(?:js|html)|js\/fractions-games\.js)$/.test(f);          // later sections and the fraction games are their own work, outside this scope
     const changed = git(['diff', '--name-only', ref]).split('\n').filter(Boolean).filter(f => !f.startsWith('_tests/') && f !== 'HANDOFF.md' && !isEnglish(f));          // HANDOFF.md is documentation, not production code
     const untracked = git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean).filter(f => !f.startsWith('_tests/') && !f.startsWith('.claude/') && !isEnglish(f));          // .claude/ is the editor's local settings
     const allowedChanged = ['js/iq-visual.js', 'js/iq-odd-core.js', 'index.html', 'css/iq.css', 'js/iq-odd-basic.js', 'js/iq-odd-geo.js', 'js/iq-odd-motion.js', 'js/iq-odd-relation.js', 'js/iq-odd-assembly.js', 'js/iq-odd-combo.js', 'js/iq-odd-insight.js', 'js/iq-odd-logic.js', 'js/iq-analogy-engine.js', 'js/iq-shapes.js'], allowedNew = ['js/iq-odd-basic.js', 'js/iq-odd-geo.js', 'js/iq-odd-motion.js', 'js/iq-odd-relation.js', 'js/iq-odd-assembly.js', 'js/iq-odd-combo.js', 'js/iq-odd-insight.js', 'js/iq-odd-logic.js', 'js/iq-analogy-engine.js'];
@@ -250,7 +250,7 @@ function run(opts){
     const htmlDiff = git(['diff', '-U0', ref, '--', 'index.html']).split('\n').filter(l => /^[+-][^+-]/.test(l));
     // script lines: only added IQ / English script tags, and the inline build call may gain buildAllEnScreens(); other lines are the home split and the English menu
     const htmlScripts = htmlDiff.filter(l => /<script/.test(l));
-    const okHtml = htmlDiff.length > 0 && htmlScripts.every(l => /^\+<script src="js\/(?:iq-(?:odd-[a-z]+|analogy-engine)|(?:en|nl|arch)-[a-z]+|geo-[a-z0-9]+)\.js"><\/script>$/.test(l) || /^[-+]<script>buildAllIQScreens\(\);(?: buildAllEnScreens\(\);)?(?: buildAllNlScreens\(\);)?(?: buildAllGeoScreens\(\);)?<\/script>$/.test(l));
+    const okHtml = htmlDiff.length > 0 && htmlScripts.every(l => /^\+<script src="js\/(?:iq-(?:odd-[a-z]+|analogy-engine)|(?:en|nl|arch|pc)-[a-z]+|geo-[a-z0-9]+)\.js"><\/script>$/.test(l) || /^[-+]<script>buildAllIQScreens\(\);(?: buildAllEnScreens\(\);)?(?: buildAllNlScreens\(\);)?(?: buildAllGeoScreens\(\);)?(?: buildAllPcScreens\(\);)?<\/script>$/.test(l));
     const cssDiff = git(['diff', '-U0', ref, '--', 'css/iq.css']).split('\n').filter(l => /^[+-][^+-]/.test(l));
     const okCss = cssDiff.every(l => l[0] === '+');                                                     // the stylesheet only gained lines
     const untouched = ['js/iq-core.js', 'js/core.js', 'js/iq-matrix3.js', 'js/iq-sequences.js'].filter(f => changed.includes(f));

@@ -1,0 +1,155 @@
+/* ---------- "אחוזים": the folder button, the menu and the game screens ---------- */
+.menu-btn.hero-pc{ padding:40px 24px; background:linear-gradient(160deg,var(--pink),var(--orange)); }
+.menu-btn.hero-pc .emoji{ font-size:64px; }
+
+/* while playing, the big site title makes room so a whole question (and "next") fits one screen */
+.pc-screen{ gap:clamp(6px,1.4vh,12px); }
+#app:has(.pc-screen:not(.hidden)){ padding-top:10px; padding-bottom:10px; }
+#app:has(.pc-screen:not(.hidden)) > header.app-header{ display:none; }
+
+.pc-level{ font-weight:700; font-size:15px; opacity:0.8; text-align:center; }
+.pc-progress .progress-label{ font-size:14px; margin-bottom:3px; }
+.pc-progress .progress-bar-track{ height:12px; }
+
+/* math is laid out left to right inside the Hebrew page */
+.pc-ltr{ direction:ltr; unicode-bidi:isolate; display:inline-flex; align-items:center; gap:0.25em; white-space:nowrap; }
+.pc-ltr .frac-stack{ vertical-align:middle; }
+
+/* ---- the question ---- */
+.pc-prompt{
+  display:flex; flex-direction:column; align-items:center; gap:clamp(6px,1.2vh,12px);
+  width:100%; max-width:640px;
+  padding:clamp(8px,1.6vh,16px) 14px;
+  border:3px dashed rgba(58,51,82,0.22);
+  border-radius:var(--radius-lg);
+  text-align:center;
+}
+.pc-ask{ font-size:clamp(17px,2.8vh,22px); font-weight:700; line-height:1.45; max-width:560px; }
+.pc-hint{ font-size:15px; font-weight:600; opacity:0.7; text-align:center; }
+.pc-big{ font-size:1.5em; color:var(--pink-dark); }
+.pc-picture{ display:flex; justify-content:center; }
+.pc-picture svg{ height:clamp(110px,24vh,190px); width:auto; max-width:100%; }
+.pc-picture .pc-grid-svg{ height:clamp(120px,26vh,210px); }
+.pc-value{ font-size:clamp(40px,8vh,60px); font-weight:700; color:var(--blue-dark); }
+.pc-value .frac-stack{ font-size:clamp(34px,7vh,48px) !important; }
+
+/* the price tag */
+.pc-tag{
+  position:relative; display:inline-flex; align-items:center; gap:14px;
+  background:#FFF4D6; border:3px solid var(--accent-dark); border-radius:14px 40px 40px 14px;
+  padding:10px 30px 10px 22px; box-shadow:var(--shadow-sm);
+}
+.pc-tag-hole{ position:absolute; right:12px; top:50%; width:12px; height:12px; margin-top:-6px; border-radius:50%; background:#fff; border:2px solid var(--accent-dark); }
+.pc-tag-price{ font-size:clamp(28px,5.5vh,38px); font-weight:700; color:var(--ink); margin-right:16px; }
+.pc-tag-change{ font-size:clamp(20px,3.6vh,26px); font-weight:700; color:#fff; background:var(--red); border-radius:999px; padding:2px 12px; }
+
+/* which is bigger: the two amounts and the gap between them */
+.pc-compare{ display:flex; align-items:center; justify-content:center; gap:clamp(14px,3vw,34px); }
+.pc-compare-item{
+  min-width:120px; display:flex; align-items:center; justify-content:center;
+  font-size:clamp(28px,5.5vh,40px); font-weight:700; color:var(--blue-dark);
+  background:#fff; border-radius:var(--radius-md); box-shadow:var(--shadow-sm); padding:10px 18px;
+}
+.pc-compare-op{
+  min-width:60px; height:60px; display:flex; align-items:center; justify-content:center;
+  font-size:40px; font-weight:700; color:var(--orange-dark);
+  border-bottom:4px solid var(--orange-dark);
+}
+.pc-compare-op.filled{ color:var(--green-dark); border-bottom-color:var(--green); }
+
+/* ---- answers ---- */
+.pc-answer{ display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; }
+.pc-options{ flex-direction:row; flex-wrap:wrap; justify-content:center; gap:12px; max-width:720px; }
+.pc-option{
+  min-width:clamp(84px,14vh,120px); min-height:clamp(58px,10vh,80px);
+  display:flex; align-items:center; justify-content:center;
+  border:3px solid var(--blue); border-radius:var(--radius-md); background:#fff;
+  box-shadow:0 6px 14px rgba(76,111,255,0.25);
+  font-family:inherit; font-size:clamp(22px,4.2vh,30px); font-weight:700; color:var(--ink);
+  padding:6px 16px; cursor:pointer;
+  transition:transform 0.15s ease, filter 0.15s ease;
+}
+.pc-option:hover{ transform:translateY(-3px) scale(1.04); }
+.pc-option.correct{ background:var(--green); border-color:var(--green-dark); color:#fff; box-shadow:0 6px 14px rgba(6,214,160,0.35); }
+.pc-option.correct .frac-stack{ color:#fff !important; }
+.pc-option.incorrect{ background:var(--red); border-color:var(--red-dark); color:#fff; animation:shake 0.35s ease; }
+.pc-option:disabled{ opacity:0.45; cursor:default; transform:none; }
+.pc-option.correct:disabled{ opacity:1; }
+.pc-options-ops .pc-option{ min-width:clamp(70px,11vh,90px); font-size:clamp(30px,6vh,42px); }
+
+.pc-explanation{ max-width:620px; line-height:1.7; }
+.pc-explanation.pc-try-again{ color:var(--orange-dark); background:rgba(255,140,66,0.12); }
+
+/* ---- colour the percent: a board of squares ---- */
+.pc-paint{
+  --pc-cell:min(calc((100vw - 60px) / var(--pc-cols)), calc(min(33vh, 360px) / var(--pc-rows)), 42px);
+  display:grid; grid-template-columns:repeat(var(--pc-cols), var(--pc-cell)); gap:3px;
+  background:#fff; padding:8px; border-radius:var(--radius-md); box-shadow:var(--shadow-sm);
+}
+.pc-cell{
+  width:var(--pc-cell); height:var(--pc-cell); padding:0;
+  border:none; border-radius:4px; background:#EDEDF5; cursor:pointer;
+  transition:background 0.12s ease;
+}
+.pc-cell.on{ background:var(--green); }
+.pc-cell:hover{ filter:brightness(0.95); }
+.pc-paint-tools{ display:flex; gap:12px; }
+.pc-check{ background:linear-gradient(160deg,var(--blue),var(--blue-dark)); }
+
+/* ---- memory ---- */
+.pc-memory-grid{ max-width:min(560px, calc(66vh * 4 / 3)); }
+.pc-memory-grid .frac-memory-card{ aspect-ratio:4/3; }
+.pc-memory-grid .frac-memory-front svg{ height:100%; width:auto; }
+.pc-mem-pct{ font-size:clamp(22px,4vh,32px); font-weight:700; color:var(--pink-dark); }
+.pc-mem-other{ font-size:clamp(20px,3.6vh,28px); font-weight:700; color:var(--blue-dark); }
+
+.pc-nav{ margin-top:0; }
+
+/* ---- what is a percent? one slider, the same amount shown in four ways ---- */
+.pc-learn-intro{ max-width:720px; text-align:center; font-size:clamp(15px,2.4vh,18px); line-height:1.6; background:rgba(255,217,61,0.18); border:2px solid rgba(232,185,35,0.45); border-radius:var(--radius-md); padding:6px 14px; }
+.pc-learn{ width:100%; max-width:900px; display:flex; flex-direction:column; align-items:center; gap:clamp(6px,1.4vh,12px); }
+.pc-learn-top{ display:flex; align-items:center; gap:18px; width:100%; max-width:640px; }
+.pc-learn-big{ min-width:4.2em; text-align:center; font-size:clamp(34px,7vh,54px); font-weight:700; color:var(--pink-dark); direction:ltr; }
+#pc-learn-range{ flex:1; height:28px; accent-color:var(--pink); cursor:pointer; }
+.pc-learn-views{ display:grid; grid-template-columns:auto auto auto; gap:12px; align-items:stretch; justify-content:center; width:100%; }
+.pc-learn-card{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background:#fff; border-radius:var(--radius-md); box-shadow:var(--shadow-sm); padding:10px 14px; }
+.pc-learn-card .pc-grid-svg{ height:clamp(110px,24vh,190px); width:auto; display:block; }
+.pc-learn-card .pc-battery{ width:clamp(130px,20vw,190px); height:auto; display:block; }
+.pc-learn-nums{ align-items:stretch; gap:8px; min-width:170px; }
+.pc-learn-nums > div{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.pc-learn-nums b{ font-size:clamp(20px,3.6vh,26px); color:var(--blue-dark); }
+#pc-learn-dec{ direction:ltr; unicode-bidi:isolate; }
+.pc-learn-label{ font-size:13px; font-weight:700; opacity:0.6; }
+.pc-learn-head{ align-self:center; margin-top:2px; }
+.pc-learn-chips{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.pc-chip{
+  font-family:inherit; font-size:15px; font-weight:600; color:var(--ink); cursor:pointer;
+  background:#fff; border:2px solid #E3E1EE; border-radius:999px; padding:6px 14px; box-shadow:var(--shadow-sm);
+  transition:transform 0.15s ease;
+}
+.pc-chip:hover{ transform:translateY(-2px); border-color:var(--pink); }
+.pc-fact{ display:flex; flex-direction:column; align-items:center; border-radius:var(--radius-md); padding:6px 12px; line-height:1.3; }
+.pc-fact b{ font-size:16px; color:var(--pink-dark); }
+.pc-fact span{ font-size:13px; opacity:0.7; }
+
+/* ---- the drawings of the new games ---- */
+.pc-picture .pc-battery{ width:clamp(170px,30vw,240px); height:auto; }
+.pc-picture .pc-glass{ height:clamp(120px,24vh,170px); width:auto; }
+.pc-picture .pc-loading{ width:clamp(200px,40vw,280px); height:auto; }
+.pc-squares svg{ height:auto !important; width:auto; max-width:min(100%, 520px); max-height:clamp(60px,16vh,140px); }
+.pc-options-pics .pc-option{ width:clamp(110px,18vh,150px); height:clamp(110px,18vh,150px); padding:8px; }
+.pc-options-pics .pc-option svg{ max-width:100%; max-height:100%; width:auto; height:auto; }
+.pc-options-pics .pc-option.correct{ background:rgba(6,214,160,0.25); }
+
+@media (max-width:600px){
+  .pc-screen .activity-topbar .btn{ font-size:13px; padding:6px 10px; }
+  .pc-screen .activity-title{ font-size:18px; text-align:center; }
+  .pc-option{ min-width:70px; font-size:22px; padding:6px 10px; }
+  .pc-compare-item{ min-width:84px; padding:8px 10px; }
+  .pc-memory-grid{ gap:8px; }
+  .pc-learn-views{ grid-template-columns:1fr 1fr; }
+  .pc-learn-nums{ grid-column:1 / -1; }
+  .pc-learn-top{ gap:10px; }
+  .pc-options-pics .pc-option{ width:clamp(96px,38vw,130px); height:clamp(96px,38vw,130px); }
+}
+.pc-expl-box{ background:rgba(255,255,255,0.7); border-radius:8px; padding:0 8px; margin:2px 0; }
